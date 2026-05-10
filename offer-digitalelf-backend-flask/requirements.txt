@@ -7,3 +7,7 @@ Jinja2==3.1.6
 MarkupSafe==3.0.3
 pip == 26.1.1
 Werkzeug==3.1.8
+Flask-SocketIO==5.6.1
+python-dotenv==1.2.2
+PyYAML==6.0.3
+pytest==9.0.3

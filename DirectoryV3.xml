@@ -87,4 +87,7 @@
     <tree path="" title="offer-数字面试官"/>
     <tree path="/offer-digitalelf-backend-express/src/app.js" title="Express服务器入口"/>
     <tree path="/offer-digitalelf-backend-flask/src/app.py" title="PythonFlask服务器入口"/>
+    <tree path="/offer-digitalelf-backend-express/src/entity" title="实体类"/>
+    <tree path="/offer-digitalelf-backend-express/src/entity/request" title="请求体"/>
+    <tree path="/offer-digitalelf-backend-express/src/entity/response" title="响应体"/>
 </trees>

@@ -4,15 +4,25 @@
   "description": "",
   "packageManager": "npm@11.12.1",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+   "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "test": "jest"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "dependencies": {
-    "express": "5.2.1"
+ "dependencies": {
+    "express": "5.2.1",
+    "better-sqlite3": "12.9.0",
+    "dotenv": "17.4.2"
+  },
+  "devDependencies": {
+    "eslint": "10.0.3",
+    "prettier": "3.8.3",
+    "nodemon": "3.1.14",
+    "jest": "30.3.0"
   },
   "engines": {
     "node": "24.15.0"
