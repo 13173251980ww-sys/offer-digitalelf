@@ -65,4 +65,13 @@
           tooltipTitle="" icon="" textColor="" backgroundColor=""/>
     <tree path="/offer-digitalelf-backend-express/.nvmrc" title="Node解释器版本"/>
     <tree path="/offer-digitalelf-backend-express/src" title="源代码"/>
+    <tree path="/offer-digitalelf-backend-flask/.env" title="环境变量(api-key等隐私数据)" extension=""
+          presentableText="" tooltipTitle="" icon="" textColor="" backgroundColor=""/>
+    <tree path="/offer-digitalelf-backend-flask/.env.example" title="环境变量模板"/>
+    <tree path="/offer-digitalelf-backend-flask/config.yaml" title="基本配置"/>
+    <tree path="/offer-digitalelf-backend-flask/api" title="接口层"/>
+    <tree path="/offer-digitalelf-backend-flask/services" title="业务逻辑层"/>
+    <tree path="/offer-digitalelf-backend-flask/tests" title="单元测试和集成测试"/>
+    <tree path="/offer-digitalelf-backend-flask/utils" title="全局工具"/>
+    <tree path="/offer-digitalelf-backend-flask/models" title="数据层"/>
 </trees>
