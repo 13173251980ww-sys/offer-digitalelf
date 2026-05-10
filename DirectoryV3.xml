@@ -69,9 +69,22 @@
           presentableText="" tooltipTitle="" icon="" textColor="" backgroundColor=""/>
     <tree path="/offer-digitalelf-backend-flask/.env.example" title="环境变量模板"/>
     <tree path="/offer-digitalelf-backend-flask/config.yaml" title="基本配置"/>
-    <tree path="/offer-digitalelf-backend-flask/api" title="接口层"/>
-    <tree path="/offer-digitalelf-backend-flask/services" title="业务逻辑层"/>
+    <tree path="/offer-digitalelf-backend-flask/src/api" title="接口层"/>
+    <tree path="/offer-digitalelf-backend-flask/src/services" title="业务逻辑层"/>
     <tree path="/offer-digitalelf-backend-flask/tests" title="单元测试和集成测试"/>
-    <tree path="/offer-digitalelf-backend-flask/utils" title="全局工具"/>
-    <tree path="/offer-digitalelf-backend-flask/models" title="数据层"/>
+    <tree path="/offer-digitalelf-backend-flask/src/utils" title="全局工具"/>
+    <tree path="/offer-digitalelf-backend-flask/src/models" title="数据层"/>
+    <tree path="/offer-digitalelf-backend-flask/src" title="源代码"/>
+    <tree path="/offer-digitalelf-backend-express/src/controllers" title="控制层" extension="" presentableText=""
+          tooltipTitle="" icon="" textColor="" backgroundColor=""/>
+    <tree path="/offer-digitalelf-backend-express/src/middlewares" title="中间件"/>
+    <tree path="/offer-digitalelf-backend-express/src/models" title="数据层"/>
+    <tree path="/offer-digitalelf-backend-express/src/services" title="业务逻辑层"/>
+    <tree path="/offer-digitalelf-backend-express/src/utils" title="全局工具"/>
+    <tree path="/offer-digitalelf-backend-express/tests" title="单元测试和集成测试"/>
+    <tree path="/offer-digitalelf-backend-flask" title="PythonFlask后端"/>
+    <tree path="/offer-digitalelf-backend-express" title="Express.js后端"/>
+    <tree path="" title="offer-数字面试官"/>
+    <tree path="/offer-digitalelf-backend-express/src/app.js" title="Express服务器入口"/>
+    <tree path="/offer-digitalelf-backend-flask/src/app.py" title="PythonFlask服务器入口"/>
 </trees>
