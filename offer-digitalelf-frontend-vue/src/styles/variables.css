@@ -1,38 +1,38 @@
 :root {
   /* 颜色系统*/
-  --color-primary-10: #E5EDFF;
-  --color-primary-20: #B3CAFF;
-  --color-primary-30: #80A6FF;
-  --color-primary-40: #4D83FF;
-  --color-primary-50: #1A5FFF;
-  --color-primary-60: #0046E6;
-  --color-primary-70: #0036B3;
+  --color-primary-10: #e5edff;
+  --color-primary-20: #b3caff;
+  --color-primary-30: #80a6ff;
+  --color-primary-40: #4d83ff;
+  --color-primary-50: #1a5fff;
+  --color-primary-60: #0046e6;
+  --color-primary-70: #0036b3;
   --color-primary-80: #002780;
-  --color-primary-90: #00174D;
-  --color-primary-100: #00081A;
-  --color-primary-color: #FFFFFF;
+  --color-primary-90: #00174d;
+  --color-primary-100: #00081a;
+  --color-primary-color: #ffffff;
 
-  --color-highlight-10: #E6FEFF;
-  --color-highlight-20: #B3FDFE;
-  --color-highlight-30: #81FCFD;
-  --color-highlight-40: #4FFBFD;
-  --color-highlight-50: #1CF9FC;
-  --color-highlight-60: #03E0E3;
-  --color-highlight-70: #02AEB0;
-  --color-highlight-80: #027C7E;
-  --color-highlight-90: #014B4C;
+  --color-highlight-10: #e6feff;
+  --color-highlight-20: #b3fdfe;
+  --color-highlight-30: #81fcfd;
+  --color-highlight-40: #4ffbfd;
+  --color-highlight-50: #1cf9fc;
+  --color-highlight-60: #03e0e3;
+  --color-highlight-70: #02aeb0;
+  --color-highlight-80: #027c7e;
+  --color-highlight-90: #014b4c;
   --color-highlight-100: #001919;
 
-  --color-secondary-10: #F2F2F2;
-  --color-secondary-20: #D9D9D9;
-  --color-secondary-30: #BFBFBF;
-  --color-secondary-40: #A6A6A6;
-  --color-secondary-50: #8C8C8C;
+  --color-secondary-10: #f2f2f2;
+  --color-secondary-20: #d9d9d9;
+  --color-secondary-30: #bfbfbf;
+  --color-secondary-40: #a6a6a6;
+  --color-secondary-50: #8c8c8c;
   --color-secondary-60: #737373;
   --color-secondary-70: #595959;
   --color-secondary-80: #404040;
   --color-secondary-90: #262626;
-  --color-secondary-100: #0D0D0D;
+  --color-secondary-100: #0d0d0d;
 
   /*圆角系统*/
   --radius-8: 8px;

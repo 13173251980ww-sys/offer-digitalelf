@@ -1,15 +1,13 @@
-
 /*字体样式*/
 @font-face {
-  font-family: 'Inter';
-  src: url('../assets/fonts/Inter-Regular.ttf') format('truetype');
+  font-family: "Inter";
+  src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-
   --font-h1-family: Inter;
   --font-h1-weight: 400;
   --font-h1-size: 32px;
@@ -49,8 +47,8 @@
 
 /*颜色样式*/
 :root {
-	--bg-primary: var(--color-secondary-80);
-	--bg-secondary: #070707;
-	--bg-tertiary: #292b2c;
-	--s-primary: #565858;
+  --bg-primary: var(--color-secondary-80);
+  --bg-secondary: #070707;
+  --bg-tertiary: #292b2c;
+  --s-primary: #565858;
 }
