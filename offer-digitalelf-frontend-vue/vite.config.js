@@ -19,12 +19,10 @@ export default defineConfig({
       "/api-node": {
         target: "http://localhost:3001",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/node-api/, ""),
       },
       "/api-python": {
         target: "http://localhost:5000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/python-api/, ""),
       },
     },
   },
