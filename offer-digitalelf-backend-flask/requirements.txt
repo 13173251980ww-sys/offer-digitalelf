@@ -11,3 +11,4 @@ Flask-SocketIO==5.6.1
 python-dotenv==1.2.2
 PyYAML==6.0.3
 pytest==9.0.3
+chromadb==1.5.9
