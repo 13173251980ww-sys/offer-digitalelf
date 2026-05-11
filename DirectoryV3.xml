@@ -92,4 +92,5 @@
     <tree path="/offer-digitalelf-backend-express/src/entity/response" title="响应体"/>
     <tree path="/offer-digitalelf-database-sqlite" title="SQLite数据库"/>
     <tree path="/offer-digitalelf-database-chroma" title="Chroma向量数据库"/>
+    <tree path="/offer-digitalelf-backend-express/config.yaml" title="基本配置"/>
 </trees>

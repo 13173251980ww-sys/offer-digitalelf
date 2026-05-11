@@ -1,0 +1,3 @@
+database:
+  sqlite_path: "../offer-digitalelf-database-sqlite"
+  chroma_path: "../offer-digitalelf-database-chroma"

@@ -1,0 +1,3 @@
+database:
+  sqlite:
+    path: "../offer-digitalelf-database-sqlite/test.sqlite"
