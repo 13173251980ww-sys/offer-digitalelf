@@ -43,7 +43,7 @@ htmlcov/
 *.tsbuildinfo
 .vite/
 
-# Electron
+# electron
 *.asar
 *.blockmap
 *.dmg

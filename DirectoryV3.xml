@@ -94,4 +94,5 @@
           tooltipTitle="" icon="" textColor="" backgroundColor=""/>
     <tree path="/offer-digitalelf-database-chroma" title="Chroma向量数据库"/>
     <tree path="/offer-digitalelf-backend-express/config.yaml" title="基本配置"/>
+    <tree path="/offer-digitalelf-frontend-vue/electron" title="electron设置"/>
 </trees>
