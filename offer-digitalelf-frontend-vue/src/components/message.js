@@ -1,28 +1,28 @@
 // src/utils/message.js
-import { createVNode, render } from 'vue'
-import MessageBox from '@/components/MessageBox.vue'
-let api = null
-let host = null
-let vnode = null
+import { createVNode, render } from "vue";
+import MessageBox from "@/components/MessageBox.vue";
+let api = null;
+let host = null;
+let vnode = null;
 
 function ensureApi() {
-  if (api) return api
-  if (typeof window === 'undefined') {
+  if (api) return api;
+  if (typeof window === "undefined") {
     return {
       success() {},
       error() {},
       warning() {},
       info() {},
       setPosition() {},
-    }
+    };
   }
-  host = document.createElement('div')
-  document.body.appendChild(host)
+  host = document.createElement("div");
+  document.body.appendChild(host);
 
-  vnode = createVNode(MessageBox)
-  render(vnode, host)
+  vnode = createVNode(MessageBox);
+  render(vnode, host);
 
-  api = vnode.component?.exposed?.Message
+  api = vnode.component?.exposed?.Message;
   if (!api) {
     // 组件还没挂好时兜底：把调用排到微任务之后再重试
     api = {
@@ -31,10 +31,11 @@ function ensureApi() {
       warning: (t, d) => queueMicrotask(() => ensureApi().warning(t, d)),
       info: (t, d) => queueMicrotask(() => ensureApi().info(t, d)),
       // 仅右上角支持，可传 offset 调整
-      setPosition: (...args) => queueMicrotask(() => ensureApi().setPosition(...args)),
-    }
+      setPosition: (...args) =>
+        queueMicrotask(() => ensureApi().setPosition(...args)),
+    };
   }
-  return api
+  return api;
 }
 
 const Message = {
@@ -53,16 +54,17 @@ const Message = {
    * 仅支持 'top-right'，placement 参数将被忽略；
    * 可以传 offset，如：{ top: 24, right: 24 }
    */
-  setPosition: (_placement, offset) => ensureApi().setPosition('top-right', offset),
-}
-export default Message
+  setPosition: (_placement, offset) =>
+    ensureApi().setPosition("top-right", offset),
+};
+export default Message;
 
 export function destroyMessage() {
   if (host) {
-    render(null, host)
-    host.parentNode?.removeChild(host)
+    render(null, host);
+    host.parentNode?.removeChild(host);
   }
-  api = null
-  host = null
-  vnode = null
+  api = null;
+  host = null;
+  vnode = null;
 }
