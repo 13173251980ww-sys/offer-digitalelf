@@ -36,7 +36,7 @@
     <tree path="/offer-digitalelf-frontend-vue/src/plugins" title="插件注册，如 UI 库、多语言、懒加载"/>
 
     <tree path="/offer-digitalelf-frontend-vue/src/App.vue" title="Vue 根组件"/>
-    <tree path="/offer-digitalelf-frontend-vue/src/main.js" title="Vue 应用入口"/>
+    <tree path="/offer-digitalelf-frontend-vue/src/electron.js" title="Vue 应用入口"/>
     <tree path="/offer-digitalelf-frontend-vue/tests" title="单元测试和集成测试"/>
     <tree path="/offer-digitalelf-frontend-vue/scripts" title="构建和发布辅助脚本"/>
     <tree path="/offer-digitalelf-frontend-vue/scripts/clean.js" title="清除 dist 打包产物"/>
