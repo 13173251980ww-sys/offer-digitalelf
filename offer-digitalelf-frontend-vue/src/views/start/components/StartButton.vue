@@ -2,45 +2,54 @@
   <main class="stage">
     <div class="component-wrap" aria-label="Figma 节点 93:163 预览">
       <div
-          class="figma-component"
-          :class="{ 'is-timing': currentState === 'Timing' }"
-          data-node-id="93:163"
-          :data-state="currentState"
-          @mouseenter="currentState = 'Timing'"
-          @mouseleave="currentState = 'Default'"
+        class="figma-component"
+        :class="{ 'is-timing': currentState === 'Timing' }"
+        data-node-id="93:163"
+        :data-state="currentState"
       >
+        <div class="figma-component__timing" data-node-id="145:262" aria-hidden="true">
+          <img :src="vectorTiming" alt="" />
+        </div>
+
         <div class="figma-component__base" data-node-id="145:260">
           <img :src="vectorDefault" alt="" />
         </div>
-
-        <div
-            class="figma-component__timing"
-            data-node-id="145:262"
-            aria-hidden="true"
-        >
-          <img :src="vectorTiming" alt="" />
-        </div>
       </div>
     </div>
-
   </main>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from "vue";
 
-import vectorDefault from '../assets/start-button/vector-default.svg'
-import vectorTiming from '../assets/start-button/vector-timing.svg'
+import vectorDefault from "@/assets/svgs/start-button/vector-default.svg";
+import vectorTiming from "@/assets/svgs/start-button/vector-timing.svg";
 
-const props = defineProps({
-  initialState: {
-    type: String,
-    default: 'Default',
-  },
-})
+const currentState = ref("Default");
 
-const currentState = ref(props.initialState)
+let timer = null;
 
+function runLoop() {
+  currentState.value = "Default";
+
+  timer = window.setTimeout(() => {
+    currentState.value = "Timing";
+
+    timer = window.setTimeout(() => {
+      runLoop();
+    }, 500);
+  }, 1500);
+}
+
+onMounted(() => {
+  runLoop();
+});
+
+onUnmounted(() => {
+  if (timer) {
+    window.clearTimeout(timer);
+  }
+});
 </script>
 
 <style scoped>
@@ -56,7 +65,7 @@ const currentState = ref(props.initialState)
   align-content: center;
   padding: 48px;
   background: #06191d;
-  font-family: Arial, 'Microsoft YaHei', sans-serif;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
 }
 
 .component-wrap {
@@ -72,11 +81,6 @@ const currentState = ref(props.initialState)
   height: 107px;
 }
 
-.figma-component__base {
-  position: absolute;
-  inset: -0.28% -0.49% -0.29% -0.48%;
-}
-
 .figma-component__timing {
   position: absolute;
   left: -18.4px;
@@ -86,9 +90,21 @@ const currentState = ref(props.initialState)
   opacity: 0;
   transform: scale(0.985);
   transition:
-      opacity 180ms ease,
-      transform 180ms ease;
+    opacity 180ms ease,
+    transform 180ms ease;
   pointer-events: none;
+  z-index: 1;
+}
+
+.figma-component__base {
+  position: absolute;
+  inset: -0.28% -0.49% -0.29% -0.48%;
+  z-index: 2;
+}
+
+.figma-component.is-timing .figma-component__timing {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .figma-component img {
@@ -97,10 +113,4 @@ const currentState = ref(props.initialState)
   height: 100%;
   max-width: none;
 }
-
-.figma-component.is-timing .figma-component__timing {
-  opacity: 1;
-  transform: scale(1);
-}
-
 </style>
