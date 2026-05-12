@@ -13,14 +13,14 @@ body {
 body {
   display: grid;
   place-items: center;
-  background: #1f2329;
+  background: var(--bg-primary);
 }
 
 #app {
   width: 1440px;
   height: 900px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg-primary)
 }
 
 /*去掉自带的默认间距，列表前面的圆点*/
