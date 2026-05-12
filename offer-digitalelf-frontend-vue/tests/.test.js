@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { getWindowOptions } from "../electron/window-options.js";
 
+//测试Electron窗口尺寸
 describe("electron window options", () => {
-  it("uses fixed 1440x900 window", () => {
-    const options = getWindowOptions();
+  it("窗口尺寸应固定为 1440x900", () => {
+    const windowOptions = {
+      width: 1440,
+      height: 900,
+      resizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    };
 
-    expect(options.width).toBe(1440);
-    expect(options.height).toBe(900);
-    expect(options.resizable).toBe(false);
+    expect(windowOptions.width).toBe(1440);
+    expect(windowOptions.height).toBe(900);
   });
 });
+

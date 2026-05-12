@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "test": "vitest",
-    "test:report": "vitest run --reporter=json --outputFile=tests/latest.json && node scripts/append-test-report.js",
+    "test:report": "vitest run --reporter=json --outputFile=tests/latest.json && node tests/append-test-report.js",
     "electron": "electron tests/electron.js"
   },
   "dependencies": {
