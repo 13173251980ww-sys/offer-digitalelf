@@ -3,19 +3,51 @@
     <Header/>
     <div class="middle-container">
       <Slider/>
-      <div class="right-body"></div>
+      <div class="right-body">
+        <video
+          v-if="showAnimation"
+          class="animation_02"
+          :src="animation_02"
+          autoplay
+          muted
+          playsinline
+          @ended="showAnimation = false"
+        ></video>
+        <div class="dragon-wrap">
+          <ButtonDragon/>
+        </div>
+        <div class="phoenix-wrap">
+          <ButtonPhoenix/>
+        </div>
+      </div>
     </div>
     <Footer/>
   </div>
 </template>
 
 <script setup>
+import {ref} from "vue";
+
 import Header from "@/components/layout/Header.vue";
 import Slider from "@/views/main-menu/components/Slider.vue"
 import Footer from "@/components/layout/Footer.vue"
+import ButtonDragon from "@/views/main-menu/components/ButtonDragon.vue";
+import ButtonPhoenix from "@/views/main-menu/components/ButtonPhoenix.vue";
+import animation_02 from "@/assets/videos/animation_02.mp4"
+
+const showAnimation = ref(true);
 </script>
 
 <style scoped>
+.animation_02{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
 .main-menu-page {
   position: relative;
   width: 100%;
@@ -34,5 +66,19 @@ import Footer from "@/components/layout/Footer.vue"
   width: 1213px;
   height: 760px;
   background-image: url("@/assets/pngs/role_01.png");
+}
+
+.dragon-wrap {
+  position: absolute;
+  left: 21px;
+  top: 223px;
+  z-index: 1;
+}
+
+.phoenix-wrap {
+  position: absolute;
+  left: 924px;
+  top: 52px;
+  z-index: 1;
 }
 </style>

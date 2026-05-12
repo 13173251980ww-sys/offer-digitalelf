@@ -24,5 +24,25 @@
         "duration": "0.25ms"
       }
     ]
+  },
+  {
+    "testTime": "2026/05/12 20:07:45",
+    "success": true,
+    "summary": {
+      "numTotalTestSuites": 2,
+      "numPassedTestSuites": 2,
+      "numFailedTestSuites": 0,
+      "numTotalTests": 1,
+      "numPassedTests": 1,
+      "numFailedTests": 0
+    },
+    "cases": [
+      {
+        "file": "E:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/tests/.test.js",
+        "title": "窗口尺寸应固定为 1440x900",
+        "status": "passed",
+        "duration": "0.83ms"
+      }
+    ]
   }
 ]

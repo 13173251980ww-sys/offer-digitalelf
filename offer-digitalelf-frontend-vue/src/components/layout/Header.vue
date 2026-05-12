@@ -1,9 +1,11 @@
 <template>
-  <div class="header"></div>
+  <div class="header">
+    <Leave/>
+  </div>
 </template>
 
 <script setup>
-
+import Leave from "@/components/layout/Leave.vue";
 </script>
 
 <style scoped>

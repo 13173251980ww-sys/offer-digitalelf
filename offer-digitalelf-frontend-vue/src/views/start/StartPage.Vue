@@ -26,7 +26,7 @@
 
 <script setup>
 import ButtonStart from "@/views/start/components/ButtonStart.vue";
-import startBgVideo from "@/assets/videos/背景动画01.mp4";
+import startBgVideo from "@/assets/videos/animation_01.mp4";
 </script>
 
 <style scoped>
