@@ -7,7 +7,11 @@
         data-node-id="93:163"
         :data-state="currentState"
       >
-        <div class="figma-component__timing" data-node-id="145:262" aria-hidden="true">
+        <div
+          class="figma-component__timing"
+          data-node-id="145:262"
+          aria-hidden="true"
+        >
           <img :src="vectorTiming" alt="" />
         </div>
 
@@ -58,13 +62,11 @@ onUnmounted(() => {
 }
 
 .stage {
-  min-height: 100vh;
   display: grid;
   gap: 24px;
   justify-items: center;
   align-content: center;
   padding: 48px;
-  background: #06191d;
   font-family: Arial, "Microsoft YaHei", sans-serif;
 }
 

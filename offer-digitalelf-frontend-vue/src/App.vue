@@ -1,9 +1,11 @@
+<!--
+为了在页面中将路由对应的组件显示出来，需要在App.Vue中定义RouterView
+-->
+
 <template>
-  <StartPage />
+  <RouterView />
 </template>
 
-<script setup>
-import StartPage from "@/views/start/StartPage.vue";
-</script>
+<script setup></script>
 
 <style scoped></style>

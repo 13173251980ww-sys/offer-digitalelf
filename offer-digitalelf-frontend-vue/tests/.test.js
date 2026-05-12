@@ -19,4 +19,3 @@ describe("electron window options", () => {
     expect(windowOptions.height).toBe(900);
   });
 });
-

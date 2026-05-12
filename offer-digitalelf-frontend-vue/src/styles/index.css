@@ -20,7 +20,7 @@ body {
   width: 1440px;
   height: 900px;
   overflow: hidden;
-  background: var(--bg-primary)
+  background: var(--bg-primary);
 }
 
 /*去掉自带的默认间距，列表前面的圆点*/

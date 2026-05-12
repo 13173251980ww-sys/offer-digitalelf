@@ -79,7 +79,9 @@ ${history
 | 测试文件 | 测试用例 | 状态 | 耗时 |
 |---|---|---|---|
 ${record.cases
-  .map((row) => `| ${row.file} | ${row.title} | ${row.status} | ${row.duration} |`)
+  .map(
+    (row) => `| ${row.file} | ${row.title} | ${row.status} | ${row.duration} |`,
+  )
   .join("\n")}
 `;
   })
