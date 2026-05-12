@@ -1,5 +1,5 @@
 import axios from "axios";
-import Message from "@/components/message.js";
+import Message from "@/components/common/message.js";
 
 const createHttpClient = (baseURL) => {
   const instance = axios.create({

@@ -17,7 +17,7 @@
     <router-link to="/main-menu">
       <div class="start-page__content">
         <div class="start-button-wrap">
-          <StartButton />
+          <ButtonStart />
         </div>
       </div>
     </router-link>
@@ -25,7 +25,7 @@
 </template>
 
 <script setup>
-import StartButton from "@/views/start/components/StartButton.vue";
+import ButtonStart from "@/views/start/components/ButtonStart.vue";
 import startBgVideo from "@/assets/videos/背景动画01.mp4";
 </script>
 

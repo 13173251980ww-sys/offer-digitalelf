@@ -26,8 +26,8 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from "vue";
 
-import vectorDefault from "@/assets/svgs/start-button/vector-default.svg";
-import vectorTiming from "@/assets/svgs/start-button/vector-timing.svg";
+import vectorDefault from "@/assets/svgs/button-start/vector-default.svg";
+import vectorTiming from "@/assets/svgs/button-start/vector-timing.svg";
 
 const currentState = ref("Default");
 
