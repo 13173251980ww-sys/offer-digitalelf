@@ -1,3 +1,9 @@
 database:
   sqlite_path: "../offer-digitalelf-database-sqlite"
   chroma_path: "../offer-digitalelf-database-chroma"
+
+llm:
+  base_url: "wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3.5-omni-plus-realtime"
+
+
+
