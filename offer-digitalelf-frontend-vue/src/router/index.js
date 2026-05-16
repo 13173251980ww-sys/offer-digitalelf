@@ -15,6 +15,7 @@ routes(路由)是指router(路由器)从一个接口收到数据，根据数据�
 import { createRouter, createWebHashHistory } from "vue-router";
 import StartPage from "@/views/start/StartPage.vue";
 import MainMenuPage from "@/views/main-menu/MainMenuPage.vue";
+import Interview from "@/views/interview/Interview.vue";
 
 const routes = [
   {
@@ -31,6 +32,13 @@ const routes = [
       name: "main-menu",
     },
   },
+  {
+    path: "/interview",
+    component: Interview,
+    meta: {
+      name: "interview",
+    }
+  }
 ];
 
 const router = createRouter({

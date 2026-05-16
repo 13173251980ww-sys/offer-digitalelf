@@ -82,11 +82,9 @@
     <tree path="/offer-digitalelf-backend-express/src/services" title="业务逻辑层"/>
     <tree path="/offer-digitalelf-backend-express/src/utils" title="全局工具"/>
     <tree path="/offer-digitalelf-backend-express/tests" title="单元测试和集成测试"/>
-    <tree path="/offer-digitalelf-backend-flask" title="PythonFlask后端"/>
     <tree path="/offer-digitalelf-backend-express" title="Express.js后端"/>
     <tree path="" title="offer-数字面试官"/>
     <tree path="/offer-digitalelf-backend-express/src/app.js" title="Express服务器入口"/>
-    <tree path="/offer-digitalelf-backend-flask/src/app.py" title="PythonFlask服务器入口"/>
     <tree path="/offer-digitalelf-backend-express/src/entity" title="实体类"/>
     <tree path="/offer-digitalelf-backend-express/src/entity/request" title="请求体"/>
     <tree path="/offer-digitalelf-backend-express/src/entity/response" title="响应体"/>
@@ -95,4 +93,5 @@
     <tree path="/offer-digitalelf-database-chroma" title="Chroma向量数据库"/>
     <tree path="/offer-digitalelf-backend-express/config.yaml" title="基本配置"/>
     <tree path="/offer-digitalelf-frontend-vue/electron" title="electron设置"/>
+    <tree path="/offer-digitalelf-backend-fast" title="FastAPI后端"/>
 </trees>

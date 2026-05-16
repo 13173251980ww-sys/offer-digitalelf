@@ -13,9 +13,11 @@
           playsinline
           @ended="showAnimation = false"
         ></video>
-        <div class="dragon-wrap">
-          <ButtonDragon/>
-        </div>
+        <router-link to="/interview">
+          <div class="dragon-wrap">
+            <ButtonDragon/>
+          </div>
+        </router-link>
         <div class="phoenix-wrap">
           <ButtonPhoenix/>
         </div>
@@ -65,7 +67,7 @@ const showAnimation = ref(true);
   top:63px;
   width: 1213px;
   height: 760px;
-  background-image: url("@/assets/pngs/role_01.png");
+  background-image: url("@/assets/pngs/main_menu_bg.png");
 }
 
 .dragon-wrap {
