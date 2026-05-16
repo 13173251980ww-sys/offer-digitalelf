@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@framework/*": ["src/live2d/sdk/framework/src/*"]
     }
   },
   "exclude": ["node_modules", "dist"]

@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      '@framework': fileURLToPath(new URL('./src/live2d/sdk/framework/src', import.meta.url))
     },
   },
   server: {
