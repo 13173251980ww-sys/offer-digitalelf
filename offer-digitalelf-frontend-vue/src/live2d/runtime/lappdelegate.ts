@@ -154,11 +154,10 @@ export class LAppDelegate {
   /**
    * APPに必要な物を初期化する。
    */
-  public initialize(): boolean {
-    // Cubism SDKの初期化
+  public initialize(container?: HTMLElement): boolean {
     this.initializeCubism();
 
-    this.initializeSubdelegates();
+    this.initializeSubdelegates(container);
     this.initializeEventListener();
 
     return true;
@@ -206,7 +205,7 @@ export class LAppDelegate {
   /**
    * Canvasを生成配置、Subdelegateを初期化する
    */
-  private initializeSubdelegates(): void {
+  private initializeSubdelegates(container?: HTMLElement): void {
     let width: number = 100;
     let height: number = 100;
     if (LAppDefine.CanvasNum > 3) {
@@ -223,11 +222,18 @@ export class LAppDelegate {
     for (let i = 0; i < LAppDefine.CanvasNum; i++) {
       const canvas = document.createElement('canvas');
       this._canvases[i] = canvas;
-      canvas.style.width = `${width}vw`;
-      canvas.style.height = `${height}vh`;
 
-      // キャンバスを DOM に追加
-      document.body.appendChild(canvas);
+      const target = container ?? document.body;
+      const canvasWidth = container ? target.clientWidth : window.innerWidth;
+      const canvasHeight = container ? target.clientHeight : window.innerHeight;
+
+      canvas.width = canvasWidth * window.devicePixelRatio;
+      canvas.height = canvasHeight * window.devicePixelRatio;
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
+      canvas.style.display = 'block';
+
+      target.appendChild(canvas);
     }
 
     for (let i = 0; i < this._canvases.length; i++) {

@@ -33,10 +33,10 @@ export const ViewLogicalMaxBottom = -2.0;
 export const ViewLogicalMaxTop = 2.0;
 
 // 相対パス
-export const ResourcesPath = '../../Resources/';
+export const ResourcesPath = '/live2d/models/';
 
 // シェーダー相対パス
-export const ShaderPath = '../../Framework/Shaders/WebGL/';
+export const ShaderPath = '/src/live2d/sdk/Framework/Shaders/WebGL/';
 
 // モデルの後ろにある背景の画像ファイル
 export const BackImageName = 'back_class_normal.png';
@@ -51,14 +51,7 @@ export const PowerImageName = 'CloseNormal.png';
 // モデルを配置したディレクトリ名の配列
 // ディレクトリ名とmodel3.jsonの名前を一致させておくこと
 export const ModelDir: string[] = [
-  'Haru',
   'Hiyori',
-  'Mark',
-  'Natori',
-  'Rice',
-  'Mao',
-  'Wanko',
-  'Ren'
 ];
 export const ModelDirSize: number = ModelDir.length;
 

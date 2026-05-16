@@ -94,4 +94,6 @@
     <tree path="/offer-digitalelf-backend-express/config.yaml" title="基本配置"/>
     <tree path="/offer-digitalelf-frontend-vue/electron" title="electron设置"/>
     <tree path="/offer-digitalelf-backend-fast" title="FastAPI后端"/>
+    <tree path="/offer-digitalelf-frontend-vue/src/live2d" title="" extension="" presentableText="" tooltipTitle=""
+          icon="" textColor="" backgroundColor=""/>
 </trees>
