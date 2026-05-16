@@ -1,4 +1,4 @@
-// src/utils/message.js
+// runtime/utils/message.js
 import { createVNode, render } from "vue";
 import MessageBox from "@/components/common/MessageBox.vue";
 let api = null;
