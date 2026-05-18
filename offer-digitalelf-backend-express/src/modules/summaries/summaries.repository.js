@@ -1,0 +1,13 @@
+export const summariesRepository = {
+    async getById(id = null) {
+        if(id!=null){
+            return{
+                id: 1,
+                reply_score: 4,
+                expression_score: 48,
+                sum_score: 76
+                
+            }
+        }
+    }
+}
