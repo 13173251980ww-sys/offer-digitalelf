@@ -1,6 +1,8 @@
 <template>
   <div class="slider">
+    <router-link to="/interview-summary">
     <ButtonPrimary/>
+    </router-link>
     <ButtonPrimary/>
     <ButtonPrimary/>
     <ButtonPrimary/>

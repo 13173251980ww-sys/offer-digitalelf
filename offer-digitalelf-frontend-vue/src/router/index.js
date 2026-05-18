@@ -16,6 +16,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
 import StartPage from "@/views/start/StartPage.vue";
 import MainMenuPage from "@/views/main-menu/MainMenuPage.vue";
 import Interview from "@/views/interview/Interview.vue";
+import InterviewSummary from "@/views/interview-summary/interview-summary.vue";
 
 const routes = [
   {
@@ -37,6 +38,13 @@ const routes = [
     component: Interview,
     meta: {
       name: "interview",
+    }
+  },
+  {
+    path: "/interview-summary",
+    component: InterviewSummary,
+    meta: {
+      name: "interview-summary",
     }
   }
 ];
