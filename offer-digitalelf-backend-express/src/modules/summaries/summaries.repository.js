@@ -6,15 +6,11 @@ export const summariesRepository = {
                 "msg": "",
                 "data": [
                     {
+                        "id": 1,
                         "reply_score": 4,
                         "expression_score": 48,
                         "sum_score": 76
                     },
-                    {
-                        "reply_score": 95,
-                        "expression_score": 21,
-                        "sum_score": 22
-                    }
                 ]
             }
         }
