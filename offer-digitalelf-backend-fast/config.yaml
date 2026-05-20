@@ -1,9 +1,10 @@
-database:
-  sqlite_path: "../offer-digitalelf-database-sqlite"
-  chroma_path: "../offer-digitalelf-database-chroma"
+aliyun:
+  resume_parse_model: qwen3-vl-plus
+  question_generate_model: qwen-plus
 
-llm:
-  base_url: "wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3.5-omni-plus-realtime"
+
+
+
 
 
 

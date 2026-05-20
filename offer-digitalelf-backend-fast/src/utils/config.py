@@ -1,4 +1,6 @@
+import importlib
 from pathlib import Path
+from types import ModuleType
 from typing import Dict, Any
 import yaml
 from dotenv import load_dotenv
@@ -32,6 +34,17 @@ def get_config() -> Dict[str, Any]:
 	if not GLOBAL_CONFIG:
 		reload_config()
 	return GLOBAL_CONFIG
+
+def load_prompt(prompt_name: str) -> str:
+	"""加载prompt"""
+	prompt_path = PROJECT_ROOT / "src" / "prompts" / f"{prompt_name}_prompt.md"
+	with prompt_path.open("r", encoding="utf-8") as f:
+		return f.read()
+
+
+def load_format(format_name: str) -> ModuleType:
+	"""加载format，返回对应的format模块"""
+	return importlib.import_module(f"src.formats.{format_name}_format")
 
 
 #在加载时先读取一次配置
