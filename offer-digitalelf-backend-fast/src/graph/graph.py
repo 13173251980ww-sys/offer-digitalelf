@@ -3,6 +3,8 @@ from langgraph.graph import StateGraph, START, END
 from typing import TypedDict
 from ..agents.resume_parse_agent import ResumeParseAgent
 from ..agents.question_generate_agent import QuestionGenerateAgent
+from ..agents.score_analyze_agent import ScoreAnalyzeAgent
+from ..agents.final_report_agent import FinalReportAgent
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -11,6 +13,8 @@ class AgentState(TypedDict, total=False):
     interview_questions: list[dict]
     current_index: int
     decision: str
+    interview_log: list[dict]
+    final_report: dict
     trace: list[str]
 
 def resume_parse_node(state: AgentState) -> AgentState:
@@ -18,7 +22,6 @@ def resume_parse_node(state: AgentState) -> AgentState:
 
     resume_info = resume_parse_agent.invoke_with_image("图片为待提取的简历",r"E:\山东省软件设计大赛\比赛情况\简历测试.jpg")
     resume_info = json.loads(resume_info)
-    print("解析的简历信息："+(str)(resume_info))
     state["resume_info"] = resume_info
     state['trace'].append("[简历解析]")
     return state
@@ -97,15 +100,31 @@ def answer_wait_node(state: AgentState) -> AgentState:
         "hint": "请输入你的回答"
     })
 
-    print(f"收到回答：{answer}")
+    state["interview_log"].append({
+        "question_no": question_no,
+        "question": question_text,
+        "answer": answer,
+        "reference_answer": ref_answer
+    })
     return state
 
-def report_node(state: AgentState) -> AgentState:
+def score_analyze_node(state: AgentState) -> AgentState:
+    if state["decision"] =="end":
+        return state
+    
+    log = state["interview_log"][-1]
+    score_analyze_agent = ScoreAnalyzeAgent()
+    analysis = score_analyze_agent.invoke(json.dumps(log, ensure_ascii=False))
 
-    print("生成面试报告")
+    analysis = json.loads(analysis)
+    log["analysis"] = analysis
+    state["trace"].append(f"[分析] L={analysis.get('score_logic')} T={analysis.get('score_tech')} F={analysis.get('score_fluency')} C={analysis.get('score_coverage')}")
+
+    print(f"[评分] 逻辑性={analysis.get('score_logic')} 技术正确性={analysis.get('score_tech')} 语言流畅度={analysis.get('score_fluency')} 关键词覆盖={analysis.get('score_coverage')}")
+    print(f"[优点] 优点：{'; '.join(analysis.get('pros', []))}")
+    print(f"[不足] 不足：{'; '.join(analysis.get('cons', []))}")
     return state
-    
-    
+
 def decision_node(state: AgentState) -> AgentState:
     if state["decision"] =="end":
         return state
@@ -119,29 +138,111 @@ def decision_node(state: AgentState) -> AgentState:
 
     return state
 
+def final_report_node(state: AgentState) -> AgentState:
+    logs = state["interview_log"]
+    resume_info = state["resume_info"]
+    #计算平均分（每道题取四维度评分，再对所有题取平均）
+    keys = ["score_logic", "score_tech", "score_fluency", "score_coverage"]
+    per_question = [
+        sum(log["analysis"].get(k, 0) for k in keys) / 4
+        for log in logs if log.get("analysis")
+    ]
+    avg = sum(per_question) / len(per_question) if per_question else 0
+
+    final_report_agent = FinalReportAgent()
+
+    # 汇总面试信息
+    parts = []
+
+    # 候选人信息
+    parts.append("【候选人信息】")
+    parts.append(f"姓名: {resume_info.get('name', '未知')}")
+    parts.append(f"应聘岗位: {resume_info.get('target_role', '未知')}")
+    parts.append(f"工作年限: {resume_info.get('years_experience', '未知')}")
+    skills = resume_info.get("skills", [])
+    if skills:
+        parts.append(f"技能: {', '.join(skills)}")
+
+    # 教育背景
+    education = resume_info.get("education", [])
+    if education:
+        edu_strs = [f"{e.get('school', '')} {e.get('major', '')} {e.get('degree', '')}" for e in education]
+        parts.append(f"教育背景: {'; '.join(edu_strs)}")
+
+    # 工作经历
+    work_exp = resume_info.get("work_experience", [])
+    if work_exp:
+        parts.append("工作经历:")
+        for exp in work_exp:
+            parts.append(f"  - {exp.get('company', '')} | {exp.get('position', '')} | {exp.get('start_date', '')} ~ {exp.get('end_date', '')}")
+            if exp.get('description'):
+                parts.append(f"    描述: {exp['description']}")
+
+    # 项目经历
+    projects = resume_info.get("projects", [])
+    if projects:
+        parts.append("项目经历:")
+        for proj in projects:
+            parts.append(f"  - {proj.get('name', '')} | 角色: {proj.get('role', '')}")
+            if proj.get('description'):
+                parts.append(f"    描述: {proj['description']}")
+            if proj.get('tech_stack'):
+                parts.append(f"    技术栈: {', '.join(proj['tech_stack'])}")
+
+    # 面试问答与分析
+    parts.append("\n【面试问答与评分】")
+    for i, log in enumerate(logs):
+        analysis = log.get("analysis", {})
+        parts.append(f"\n--- 第{log.get('question_no', i+1)}题 ---")
+        parts.append(f"问题: {log.get('question', '')}")
+        parts.append(f"参考答案: {log.get('reference_answer', '')}")
+        parts.append(f"考生回答: {log.get('answer', '')}")
+        if analysis:
+            parts.append(f"评分: 逻辑性={analysis.get('score_logic')} 技术={analysis.get('score_tech')} 流畅度={analysis.get('score_fluency')} 覆盖度={analysis.get('score_coverage')}")
+            pros = analysis.get('pros', [])
+            cons = analysis.get('cons', [])
+            if pros:
+                parts.append(f"优点: {'; '.join(pros)}")
+            if cons:
+                parts.append(f"不足: {'; '.join(cons)}")
+            if analysis.get('summary'):
+                parts.append(f"点评: {analysis['summary']}")
+
+    # 整体平均分
+    parts.append(f"\n【综合平均分】{avg:.1f}/100")
+
+    interview_summary = "\n".join(parts)
+
+    summary = final_report_agent.invoke(interview_summary)
+    state["final_report"] = json.loads(summary)
+    print("面试报告已生成"+str(state["final_report"]))
+    return state
+
 
 def route_after_decision(state: AgentState) -> str:
     """决策后的路由：结束则生成报告，否则继续提问"""
-    return "report" if state.get("decision") == "end" else "question_ask"
+    return "final_report" if state.get("decision") == "end" else "question_ask"
 
 builder = StateGraph(AgentState)
 builder.add_node("resume_parse",resume_parse_node)
 builder.add_node("question_generate", question_generate_node)
 builder.add_node("question_ask", question_ask_node)
 builder.add_node("decision", decision_node)
-builder.add_node("report", report_node)
+builder.add_node("final_report", final_report_node)
 builder.add_node("answer_wait", answer_wait_node)
+builder.add_node("score_analyze", score_analyze_node)
 
 builder.add_edge(START, "resume_parse")
 builder.add_edge("resume_parse", "question_generate")
 builder.add_edge("question_generate", "question_ask")
 builder.add_edge("question_ask", "answer_wait")
-builder.add_edge("answer_wait", "decision")
+builder.add_edge("answer_wait", "score_analyze")
+builder.add_edge("score_analyze", "decision")
 builder.add_conditional_edges("decision", route_after_decision, {
     "question_ask": "question_ask",
-    "report": "report",
+    "final_report": "final_report",
 })
-builder.add_edge("report",END)
+builder.add_edge("final_report",END)
 
 
 graph = builder.compile(checkpointer=MemorySaver())
@@ -150,10 +251,9 @@ config = {"configurable": {"thread_id": "session-1"}}
 
 # 首次运行，会停在第一个 interrupt
 state = graph.invoke(
-    {"trace": [], "current_index": 0, "decision": "next"},
+    {"trace": [], "current_index": 0, "decision": "next", "interview_log": []},
     config=config,
 )
-print("最终状态：" + str(state))
 
 # 循环：等待用户终端输入，然后恢复执行
 while True:
@@ -161,7 +261,6 @@ while True:
     if user_input.lower() == "quit":
         break
     state = graph.invoke(Command(resume=user_input), config=config)
-    print("最终状态：" + str(state))
 
     
 

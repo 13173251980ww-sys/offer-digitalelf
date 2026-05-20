@@ -1,6 +1,8 @@
 aliyun:
   resume_parse_model: qwen3-vl-plus
   question_generate_model: qwen-plus
+  score_analyze_model: qwen-plus
+  final_report_model:  qwen-turbo
 
 
 
