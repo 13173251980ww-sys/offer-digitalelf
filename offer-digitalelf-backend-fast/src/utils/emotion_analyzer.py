@@ -13,6 +13,19 @@ _EMOTION_ANALYZER_INSTANCE = None
 _INSTANCE_LOCK = threading.Lock()
 
 
+def _position_window_bottom_right(window_name: str, width: int, height: int, margin: int = 30):
+    """将 OpenCV 窗口移动到屏幕右下角"""
+    try:
+        import ctypes
+        user32 = ctypes.windll.user32
+        screen_w = user32.GetSystemMetrics(0)
+        screen_h = user32.GetSystemMetrics(1)
+        import cv2
+        cv2.moveWindow(window_name, screen_w - width - margin, screen_h - height - margin - 40)
+    except Exception:
+        pass  # 非 Windows 或获取屏幕尺寸失败则忽略
+
+
 def get_emotion_analyzer() -> "EmotionAnalyzer":
     """获取全局单例 EmotionAnalyzer"""
     global _EMOTION_ANALYZER_INSTANCE
@@ -139,6 +152,7 @@ class EmotionAnalyzer:
         preview_window = "面试表情分析 - 摄像头预览"
         cv2.namedWindow(preview_window, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(preview_window, 640, 480)
+        _position_window_bottom_right(preview_window, 640, 480)
 
         try:
             while self._active:

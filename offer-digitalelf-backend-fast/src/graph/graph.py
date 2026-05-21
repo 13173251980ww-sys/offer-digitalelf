@@ -7,6 +7,7 @@ from ..agents.score_analyze_agent import ScoreAnalyzeAgent
 from ..agents.final_report_agent import FinalReportAgent
 from ..agents.follow_up_agent import FollowUpAgent
 from ..utils.tts import synthesize_and_play
+from ..utils.speech_input import get_user_answer
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -389,7 +390,6 @@ builder.add_conditional_edges("decision", route_after_decision, {
 builder.add_edge("final_report", "emotion_stop")
 builder.add_edge("emotion_stop", END)
 
-
 graph = builder.compile(checkpointer=MemorySaver())
 
 config = {"configurable": {"thread_id": "session-1"}}
@@ -400,9 +400,9 @@ state = graph.invoke(
     config=config,
 )
 
-# 循环：等待用户终端输入，然后恢复执行
+# 循环：等待用户语音/键盘输入，然后恢复执行
 while True:
-    user_input = input("\n请输入你的回答（输入 quit 退出）: ")
+    user_input = get_user_answer()
     if user_input.lower() == "quit":
         break
     state = graph.invoke(Command(resume=user_input), config=config)

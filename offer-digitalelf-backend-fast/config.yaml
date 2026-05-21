@@ -7,6 +7,10 @@ aliyun:
   emotion_analyze_model: qwen3-vl-plus
   tts_model: sambert-zhiqi-v1
   tts_voice: zhiqi
+  asr_model: qwen3-asr-flash-realtime
+  asr_language: zh
+  asr_sample_rate: 16000
+  asr_silence_duration_ms: 800
 
 
 
