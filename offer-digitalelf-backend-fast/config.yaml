@@ -3,6 +3,9 @@ aliyun:
   question_generate_model: qwen-plus
   score_analyze_model: qwen-plus
   final_report_model:  qwen-turbo
+  question_ask_model: qwen-turbo
+  tts_model: sambert-zhiqi-v1
+  tts_voice: zhiqi
 
 
 

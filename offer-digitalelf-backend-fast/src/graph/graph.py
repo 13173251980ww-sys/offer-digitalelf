@@ -5,6 +5,7 @@ from ..agents.resume_parse_agent import ResumeParseAgent
 from ..agents.question_generate_agent import QuestionGenerateAgent
 from ..agents.score_analyze_agent import ScoreAnalyzeAgent
 from ..agents.final_report_agent import FinalReportAgent
+from ..utils.tts import synthesize_and_play
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -69,6 +70,7 @@ def question_ask_node(state: AgentState) -> AgentState:
     if idx < len(interview_questions):
         q=interview_questions[idx]
         print("当前面试题："+str(q))
+        synthesize_and_play(q["question"])
         state['trace'].append(f"[提问] 第{idx+1}题: {q['question']}")
     else:
         state["decision"]="end"
