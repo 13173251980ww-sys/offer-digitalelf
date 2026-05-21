@@ -51,95 +51,100 @@
           </div>
         </div>
 
-        <!-- 图表区域 -->
-        <div class="top-charts">
-          <div class="chart-card">
-            <div ref="barChartRef" class="chart"></div>
+        <!-- 全局 Tab 切换 -->
+        <div class="tab-card">
+          <div class="tab-header">
+            <button class="tab-btn" :class="{ active: activeTab === 'charts'  }" @click="switchTab('charts')" >图表分析</button>
+            <button class="tab-btn" :class="{ active: activeTab === 'records' }" @click="switchTab('records')">面试问答</button>
+            <button class="tab-btn" :class="{ active: activeTab === 'emotion' }" @click="switchTab('emotion')">情绪分析</button>
+            <button class="tab-btn" :class="{ active: activeTab === 'report'  }" @click="switchTab('report')" >综合报告</button>
           </div>
-          <div class="chart-card">
-            <div ref="radarChartRef" class="chart"></div>
-          </div>
-        </div>
 
-        <!-- 面试问答记录 -->
-        <div class="records-card">
-          <div class="section-title">面试问答记录</div>
-          <div class="record-list">
-            <div
-              class="record-item"
-              v-for="rec in summaryData.interview_records"
-              :key="rec.question_no"
-              :class="{ 'record-item--open': expandedItems[rec.question_no] }"
-            >
-              <div class="record-header" @click="toggleRecord(rec.question_no)">
-                <span class="record-no">Q{{ rec.question_no }}</span>
-                <span class="record-question">{{ rec.question }}</span>
-                <span class="record-arrow" :class="{ open: expandedItems[rec.question_no] }">&#9660;</span>
+          <!-- 图表分析 -->
+          <div class="tab-body" v-show="activeTab === 'charts'">
+            <div class="top-charts">
+              <div class="chart-card">
+                <div ref="barChartRef" class="chart"></div>
               </div>
-              <div class="record-detail" v-show="expandedItems[rec.question_no]">
-                <div class="record-answer">{{ rec.answer }}</div>
-                <div class="record-scores">
-                  <span
-                    v-for="dim in dims"
-                    :key="dim.key"
-                    class="record-score-item"
-                  >
-                    {{ dim.label }}: {{ rec.scores[dim.scoreKey] }}
-                  </span>
+              <div class="chart-card">
+                <div ref="radarChartRef" class="chart"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面试问答 -->
+          <div class="tab-body tab-body--scroll" v-show="activeTab === 'records'">
+            <div class="record-list">
+              <div
+                class="record-item"
+                v-for="rec in summaryData.interview_records"
+                :key="rec.question_no"
+                :class="{ 'record-item--open': expandedItems[rec.question_no] }"
+              >
+                <div class="record-header" @click="toggleRecord(rec.question_no)">
+                  <span class="record-no">Q{{ rec.question_no }}</span>
+                  <span class="record-question">{{ rec.question }}</span>
+                  <span class="record-arrow" :class="{ open: expandedItems[rec.question_no] }">&#9660;</span>
+                </div>
+                <div class="record-detail" v-show="expandedItems[rec.question_no]">
+                  <div class="record-answer">{{ rec.answer }}</div>
+                  <div class="record-scores">
+                    <span v-for="dim in dims" :key="dim.key" class="record-score-item">
+                      {{ dim.label }}: {{ rec.scores[dim.scoreKey] }}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 情绪分析 -->
-        <div class="emotion-card">
-          <div class="section-title">情绪分析</div>
-          <div class="emotion-grid">
-            <div class="emotion-main">
-              <div class="emotion-label">主要情绪</div>
-              <div class="emotion-value">{{ summaryData.emotion_analysis.overall_dominant_emotion }}</div>
-              <div class="emotion-comment">{{ summaryData.emotion_analysis.comment }}</div>
-            </div>
-            <div class="emotion-bars">
-              <div class="emotion-bar-item">
-                <div class="emotion-bar-label">自信度</div>
-                <div class="emotion-bar-track">
-                  <div
-                    class="emotion-bar-fill confidence"
-                    :style="{ width: (summaryData.emotion_analysis.avg_confidence * 100) + '%' }"
-                  ></div>
-                </div>
-                <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_confidence * 100).toFixed(0) }}%</span>
+          <!-- 情绪分析 -->
+          <div class="tab-body tab-body--scroll" v-show="activeTab === 'emotion'">
+            <div class="emotion-grid">
+              <div class="emotion-main">
+                <div class="emotion-label">主要情绪</div>
+                <div class="emotion-value">{{ summaryData.emotion_analysis.overall_dominant_emotion }}</div>
+                <div class="emotion-comment">{{ summaryData.emotion_analysis.comment }}</div>
               </div>
-              <div class="emotion-bar-item">
-                <div class="emotion-bar-label">紧张度</div>
-                <div class="emotion-bar-track">
-                  <div
-                    class="emotion-bar-fill nervousness"
-                    :style="{ width: (summaryData.emotion_analysis.avg_nervousness * 100) + '%' }"
-                  ></div>
+              <div class="emotion-bars">
+                <div class="emotion-bar-item">
+                  <div class="emotion-bar-label">自信度</div>
+                  <div class="emotion-bar-track">
+                    <div
+                      class="emotion-bar-fill confidence"
+                      :style="{ width: (summaryData.emotion_analysis.avg_confidence * 100) + '%' }"
+                    ></div>
+                  </div>
+                  <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_confidence * 100).toFixed(0) }}%</span>
                 </div>
-                <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_nervousness * 100).toFixed(0) }}%</span>
-              </div>
-              <div class="emotion-bar-item">
-                <div class="emotion-bar-label">参与度</div>
-                <div class="emotion-bar-track">
-                  <div
-                    class="emotion-bar-fill engagement"
-                    :style="{ width: (summaryData.emotion_analysis.avg_engagement * 100) + '%' }"
-                  ></div>
+                <div class="emotion-bar-item">
+                  <div class="emotion-bar-label">紧张度</div>
+                  <div class="emotion-bar-track">
+                    <div
+                      class="emotion-bar-fill nervousness"
+                      :style="{ width: (summaryData.emotion_analysis.avg_nervousness * 100) + '%' }"
+                    ></div>
+                  </div>
+                  <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_nervousness * 100).toFixed(0) }}%</span>
                 </div>
-                <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_engagement * 100).toFixed(0) }}%</span>
+                <div class="emotion-bar-item">
+                  <div class="emotion-bar-label">参与度</div>
+                  <div class="emotion-bar-track">
+                    <div
+                      class="emotion-bar-fill engagement"
+                      :style="{ width: (summaryData.emotion_analysis.avg_engagement * 100) + '%' }"
+                    ></div>
+                  </div>
+                  <span class="emotion-bar-val">{{ (summaryData.emotion_analysis.avg_engagement * 100).toFixed(0) }}%</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 综合报告 -->
-        <div class="report-card">
-          <div class="section-title">综合评估报告</div>
-          <div class="report-body">{{ summaryData.summary }}</div>
+          <!-- 综合报告 -->
+          <div class="tab-body tab-body--scroll" v-show="activeTab === 'report'">
+            <div class="report-body">{{ summaryData.summary }}</div>
+          </div>
         </div>
       </template>
 
@@ -148,7 +153,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import * as echarts from 'echarts'
 import { getSummaryById } from '@/services/api/summaries.js'
@@ -158,6 +163,7 @@ const sessionId = route.query.id || ''
 
 const loading = ref(true)
 const notFound = ref(false)
+const activeTab = ref('charts')
 
 const summaryData = ref({
   candidate: { name: '', target_role: '', years_experience: 0, skills: [] },
@@ -188,6 +194,10 @@ function toggleRecord(no) {
   expandedItems.value[no] = !expandedItems.value[no]
 }
 
+function switchTab(tab) {
+  activeTab.value = tab
+}
+
 function buildCharts() {
   const scores = summaryData.value.avg_scores
   const labels = dims.map(d => d.label)
@@ -198,19 +208,19 @@ function buildCharts() {
 
     const barColors = [
       new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-        { offset: 0, color: '#3b82f6' }, { offset: 1, color: '#06b6d4' }
+        { offset: 0, color: '#1a5fff' }, { offset: 1, color: '#03e0e3' }
       ]),
       new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-        { offset: 0, color: '#6366f1' }, { offset: 1, color: '#818cf8' }
+        { offset: 0, color: '#0036b3' }, { offset: 1, color: '#02aeb0' }
       ]),
       new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-        { offset: 0, color: '#10b981' }, { offset: 1, color: '#34d399' }
+        { offset: 0, color: '#0046e6' }, { offset: 1, color: '#4ffbfd' }
       ]),
       new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-        { offset: 0, color: '#f59e0b' }, { offset: 1, color: '#fbbf24' }
+        { offset: 0, color: '#002780' }, { offset: 1, color: '#027c7e' }
       ]),
       new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-        { offset: 0, color: '#a855f7' }, { offset: 1, color: '#c084fc' }
+        { offset: 0, color: '#1a5fff' }, { offset: 1, color: '#81fcfd' }
       ])
     ]
 
@@ -224,15 +234,15 @@ function buildCharts() {
       grid: { left: '8%', right: '5%', bottom: '10%', top: '20%' },
       xAxis: {
         data: labels,
-        axisLine: { lineStyle: { color: '#475569' } },
-        axisLabel: { color: '#cbd5e1' }
+        axisLine: { lineStyle: { color: '#404040' } },
+        axisLabel: { color: '#8c8c8c' }
       },
       yAxis: {
         min: 0,
         max: 100,
-        axisLine: { lineStyle: { color: '#475569' } },
+        axisLine: { lineStyle: { color: '#404040' } },
         splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } },
-        axisLabel: { color: '#cbd5e1' }
+        axisLabel: { color: '#8c8c8c' }
       },
       series: [
         {
@@ -246,7 +256,7 @@ function buildCharts() {
           label: {
             show: true,
             position: 'top',
-            color: '#cbd5e1',
+            color: '#bfbfbf',
             fontSize: 13,
             fontWeight: 'bold'
           }
@@ -270,14 +280,14 @@ function buildCharts() {
         center: ['50%', '55%'],
         radius: '62%',
         indicator: dims.map(d => ({ name: d.label, max: 100 })),
-        axisName: { color: '#cbd5e1', fontSize: 12 },
+        axisName: { color: '#bfbfbf', fontSize: 12 },
         splitArea: {
           areaStyle: {
-            color: ['rgba(59,130,246,0.06)', 'rgba(59,130,246,0.02)']
+            color: ['rgba(26,95,255,0.06)', 'rgba(26,95,255,0.02)']
           }
         },
-        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
-        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } },
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } }
       },
       series: [
         {
@@ -286,9 +296,9 @@ function buildCharts() {
             {
               value: values,
               name: '面试评分',
-              areaStyle: { color: 'rgba(99,102,241,0.25)' },
-              lineStyle: { color: '#818cf8', width: 2 },
-              itemStyle: { color: '#c084fc' },
+              areaStyle: { color: 'rgba(0,70,230,0.22)' },
+              lineStyle: { color: '#03e0e3', width: 2 },
+              itemStyle: { color: '#1cf9fc' },
               symbol: 'circle',
               symbolSize: 6
             }
@@ -303,6 +313,15 @@ function onResize() {
   if (barChart) barChart.resize()
   if (radarChart) radarChart.resize()
 }
+
+watch(activeTab, (tab) => {
+  if (tab === 'charts') {
+    nextTick().then(() => {
+      if (barChart) barChart.resize()
+      if (radarChart) radarChart.resize()
+    })
+  }
+})
 
 onMounted(() => {
   if (!sessionId) {
@@ -345,13 +364,13 @@ onUnmounted(() => {
 
 .interview-summary-page{
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background:
-      radial-gradient(circle at top left, rgba(59,130,246,0.25), transparent 25%),
-      radial-gradient(circle at bottom right, rgba(168,85,247,0.22), transparent 25%),
-      #020617;
+      radial-gradient(circle at top left, rgba(0,70,230,0.18), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(3,224,227,0.10), transparent 25%),
+      #070707;
   overflow: hidden;
 }
 
@@ -360,10 +379,11 @@ onUnmounted(() => {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
+  min-height: 0;
 }
 
-/* 状态占位 */
+/* ===== 状态占位 ===== */
 
 .state-box{
   flex: 1;
@@ -373,22 +393,23 @@ onUnmounted(() => {
 }
 
 .state-text{
-  color: #94a3b8;
+  color: #8c8c8c;
   font-size: 18px;
 }
 
-/* 候选人信息 */
+/* ===== 候选人信息 ===== */
 
 .candidate-card{
   display: flex;
   align-items: center;
   gap: 20px;
-  background: rgba(15,23,42,0.72);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,39,128,0.10);
+  border: 1px solid rgba(26,95,255,0.15);
   backdrop-filter: blur(18px);
-  border-radius: 24px;
-  padding: 24px 28px;
-  box-shadow: 0 0 30px rgba(59,130,246,0.12);
+  border-radius: var(--radius-16);
+  padding: 20px 28px;
+  box-shadow: 0 0 30px rgba(0,70,230,0.08);
+  flex-shrink: 0;
 }
 
 .candidate-avatar{
@@ -398,7 +419,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(99,102,241,0.15);
+  background: rgba(26,95,255,0.12);
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -410,13 +431,13 @@ onUnmounted(() => {
 }
 
 .candidate-role{
-  color: #818cf8;
+  color: #4ffbfd;
   font-size: 16px;
   margin-top: 2px;
 }
 
 .candidate-meta{
-  color: #94a3b8;
+  color: #8c8c8c;
   font-size: 14px;
   margin-top: 4px;
 }
@@ -429,160 +450,215 @@ onUnmounted(() => {
 }
 
 .skill-tag{
-  background: rgba(99,102,241,0.15);
-  color: #a5b4fc;
+  background: rgba(26,95,255,0.12);
+  color: #80a6ff;
   padding: 4px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-full);
   font-size: 13px;
-  border: 1px solid rgba(129,140,248,0.25);
+  border: 1px solid rgba(26,95,255,0.25);
 }
 
-/* 顶部统计 */
+/* ===== 统计卡片 ===== */
 
 .stats-grid{
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 16px;
+  flex-shrink: 0;
 }
 
 .stat-card{
   position: relative;
   overflow: hidden;
-  background: rgba(15,23,42,0.72);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,39,128,0.08);
+  border: 1px solid rgba(26,95,255,0.12);
   backdrop-filter: blur(18px);
-  border-radius: 22px;
-  padding: 20px;
-  box-shadow: 0 0 30px rgba(59,130,246,0.15);
+  border-radius: var(--radius-16);
+  padding: 16px 20px;
+  box-shadow: 0 0 20px rgba(0,70,230,0.06);
   transition: all 0.3s ease;
 }
 
 .stat-card:hover{
   transform: translateY(-4px);
-  box-shadow: 0 0 40px rgba(59,130,246,0.35);
+  border-color: rgba(26,95,255,0.35);
+  box-shadow: 0 0 30px rgba(0,70,230,0.18);
 }
 
 .stat-card.featured{
-  border-color: rgba(129,140,248,0.35);
-  box-shadow: 0 0 36px rgba(99,102,241,0.28);
+  border-color: rgba(3,224,227,0.45);
+  box-shadow: 0 0 24px rgba(3,224,227,0.12);
 }
 
 .stat-card.featured .stat-value{
-  background: linear-gradient(135deg, #818cf8, #c084fc);
+  background: linear-gradient(135deg, #1a5fff, #03e0e3);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .stat-title{
-  color: #94a3b8;
-  font-size: 14px;
+  color: #8c8c8c;
+  font-size: 13px;
 }
 
 .stat-value{
-  margin-top: 10px;
-  color: white;
-  font-size: 34px;
+  margin-top: 6px;
+  color: #ffffff;
+  font-size: 30px;
   font-weight: bold;
 }
 
 .stat-sub{
-  margin-top: 4px;
-  color: #64748b;
-  font-size: 12px;
+  margin-top: 2px;
+  color: #595959;
+  font-size: 11px;
   letter-spacing: 1px;
 }
 
-/* 图表区域 */
+/* ===== Tab 卡片 ===== */
+
+.tab-card{
+  background: rgba(0,39,128,0.08);
+  border: 1px solid rgba(26,95,255,0.12);
+  backdrop-filter: blur(18px);
+  border-radius: var(--radius-16);
+  box-shadow: 0 0 30px rgba(0,70,230,0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.tab-header{
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px 0 20px;
+  border-bottom: 1px solid rgba(26,95,255,0.08);
+  flex-shrink: 0;
+}
+
+.tab-btn{
+  background: transparent;
+  border: none;
+  color: #595959;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: var(--radius-8) var(--radius-8) 0 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.tab-btn::after{
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: #03e0e3;
+  border-radius: 2px;
+  transition: width 0.25s ease;
+}
+
+.tab-btn:hover{
+  color: #bfbfbf;
+  background: rgba(26,95,255,0.06);
+}
+
+.tab-btn.active{
+  color: #ffffff;
+}
+
+.tab-btn.active::after{
+  width: 60%;
+}
+
+.tab-body{
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+}
+
+.tab-body--scroll{
+  overflow-y: auto;
+  padding-top: 12px;
+}
+
+/* ===== 图表 ===== */
 
 .top-charts{
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 20px;
+  height: 100%;
 }
 
-.chart-card,
-.report-card,
-.records-card,
-.emotion-card{
-  background: rgba(15,23,42,0.72);
-  border: 1px solid rgba(255,255,255,0.08);
-  backdrop-filter: blur(18px);
-  border-radius: 24px;
-  padding: 20px;
-  box-shadow: 0 0 30px rgba(59,130,246,0.08);
-  transition: all 0.3s ease;
-}
-
-.chart-card:hover,
-.report-card:hover,
-.records-card:hover,
-.emotion-card:hover{
-  transform: translateY(-3px);
-  box-shadow: 0 0 40px rgba(59,130,246,0.2);
+.chart-card{
+  background: rgba(0,39,128,0.06);
+  border: 1px solid rgba(26,95,255,0.08);
+  border-radius: var(--radius-16);
+  padding: 16px;
 }
 
 .chart{
   width: 100%;
-  height: 340px;
+  height: 100%;
+  min-height: 280px;
 }
 
-/* 通用 section 标题 */
-
-.section-title{
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 18px;
-}
-
-/* 问答记录 */
+/* ===== 问答记录 ===== */
 
 .record-list{
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-right: 4px;
 }
 
 .record-item{
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0,39,128,0.06);
+  border: 1px solid rgba(26,95,255,0.08);
   border-radius: 14px;
   overflow: hidden;
   transition: border-color 0.2s ease;
 }
 
 .record-item--open{
-  border-color: rgba(99,102,241,0.4);
-  background: rgba(99,102,241,0.06);
+  border-color: rgba(3,224,227,0.35);
+  background: rgba(0,70,230,0.08);
 }
 
 .record-header{
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 20px;
+  padding: 14px 18px;
   cursor: pointer;
   user-select: none;
   transition: background 0.15s ease;
 }
 
 .record-header:hover{
-  background: rgba(255,255,255,0.04);
+  background: rgba(26,95,255,0.06);
 }
 
 .record-no{
-  background: rgba(99,102,241,0.2);
-  color: #a5b4fc;
+  background: rgba(26,95,255,0.15);
+  color: #80a6ff;
   padding: 2px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   font-size: 13px;
   font-weight: bold;
   flex-shrink: 0;
 }
 
 .record-question{
-  color: #e2e8f0;
+  color: #d9d9d9;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
@@ -590,7 +666,7 @@ onUnmounted(() => {
 }
 
 .record-arrow{
-  color: #64748b;
+  color: #595959;
   font-size: 12px;
   flex-shrink: 0;
   transition: transform 0.25s ease;
@@ -598,21 +674,21 @@ onUnmounted(() => {
 
 .record-arrow.open{
   transform: rotate(180deg);
-  color: #a5b4fc;
+  color: #03e0e3;
 }
 
 .record-detail{
-  padding: 0 20px 18px 20px;
+  padding: 0 18px 16px 18px;
 }
 
 .record-answer{
-  color: #94a3b8;
+  color: #8c8c8c;
   font-size: 14px;
   line-height: 1.8;
   padding: 14px 16px;
-  background: rgba(255,255,255,0.03);
+  background: rgba(0,39,128,0.06);
   border-radius: 10px;
-  border-left: 3px solid rgba(99,102,241,0.35);
+  border-left: 3px solid rgba(3,224,227,0.35);
 }
 
 .record-scores{
@@ -623,18 +699,19 @@ onUnmounted(() => {
 }
 
 .record-score-item{
-  color: #64748b;
+  color: #595959;
   font-size: 12px;
-  background: rgba(255,255,255,0.04);
+  background: rgba(26,95,255,0.06);
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
 }
 
-/* 情绪分析 */
+/* ===== 情绪分析 ===== */
 
 .emotion-grid{
   display: flex;
   gap: 32px;
+  padding-top: 6px;
 }
 
 .emotion-main{
@@ -643,7 +720,7 @@ onUnmounted(() => {
 }
 
 .emotion-label{
-  color: #94a3b8;
+  color: #8c8c8c;
   font-size: 14px;
 }
 
@@ -655,7 +732,7 @@ onUnmounted(() => {
 }
 
 .emotion-comment{
-  color: #64748b;
+  color: #595959;
   font-size: 13px;
   margin-top: 6px;
 }
@@ -675,7 +752,7 @@ onUnmounted(() => {
 }
 
 .emotion-bar-label{
-  color: #cbd5e1;
+  color: #bfbfbf;
   font-size: 13px;
   width: 56px;
   flex-shrink: 0;
@@ -696,43 +773,47 @@ onUnmounted(() => {
 }
 
 .emotion-bar-fill.confidence{
-  background: linear-gradient(90deg, #6366f1, #818cf8);
+  background: linear-gradient(90deg, #0046e6, #03e0e3);
 }
 
 .emotion-bar-fill.nervousness{
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #0036b3, #027c7e);
 }
 
 .emotion-bar-fill.engagement{
-  background: linear-gradient(90deg, #10b981, #34d399);
+  background: linear-gradient(90deg, #002780, #02aeb0);
 }
 
 .emotion-bar-val{
-  color: #94a3b8;
+  color: #8c8c8c;
   font-size: 13px;
   width: 40px;
   text-align: right;
   flex-shrink: 0;
 }
 
-/* 综合报告 */
+/* ===== 综合报告 ===== */
 
 .report-body{
-  color: #cbd5e1;
+  color: #bfbfbf;
   font-size: 15px;
   line-height: 1.9;
   text-indent: 2em;
 }
 
-/* 滚动条 */
+/* ===== 滚动条 ===== */
 
 ::-webkit-scrollbar{
   width: 6px;
 }
 
 ::-webkit-scrollbar-thumb{
-  background: rgba(255,255,255,0.15);
+  background: rgba(26,95,255,0.20);
   border-radius: 10px;
+}
+
+::-webkit-scrollbar-track{
+  background: transparent;
 }
 
 </style>
