@@ -190,8 +190,7 @@ function onFileChange(e) {
     },
     () => {
       connecting.value = false
-    },
-    { headers: { 'Content-Type': 'multipart/form-data' } }
+    }
   )
 }
 

@@ -90,5 +90,5 @@ const createHttpClient = (baseURL) => {
   };
 };
 
-export const nodeHttp = createHttpClient(import.meta.env.NODE_API_BASE_URL);
-export const pythonHttp = createHttpClient(import.meta.env.PYTHON_API_BASE_URL);
+export const nodeHttp = createHttpClient(import.meta.env.VITE_NODE_API_BASE_URL);
+export const pythonHttp = createHttpClient(import.meta.env.VITE_PYTHON_API_BASE_URL);

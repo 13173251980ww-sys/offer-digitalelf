@@ -82,7 +82,6 @@ def question_ask_node(state: AgentState) -> AgentState:
 
     if pending:
         print("追问：" + pending["question"])
-        synthesize_and_play(pending["question"])
         state["trace"].append(f"[追问] 第{pending['original_question_no']}题追问: {pending['question']}")
         return state
 
@@ -92,7 +91,6 @@ def question_ask_node(state: AgentState) -> AgentState:
     if idx < len(interview_questions):
         q = interview_questions[idx]
         print("当前面试题：" + str(q))
-        synthesize_and_play(q["question"])
         state["trace"].append(f"[提问] 第{idx+1}题: {q['question']}")
     else:
         state["decision"] = "end"
@@ -468,6 +466,9 @@ async def run_interview(session) -> None:
                     "question": interrupt_data["question"],
                 }
             })
+
+            # TTS 播报（在前端已收到 question 文本后开始）
+            await loop.run_in_executor(None, synthesize_and_play, interrupt_data["question"])
 
             # 服务端本地采集语音回答（麦克风 ASR，失败 fallback 键盘）
             answer = await loop.run_in_executor(None, get_user_answer)
