@@ -493,6 +493,11 @@ async def run_interview(session) -> None:
             "type": "report",
             "data": final_report
         })
+
+        # 持久化到 MongoDB
+        from ..utils.mongodb import save_report
+        await loop.run_in_executor(None, save_report, session.session_id, final_report)
+
         await session.server_queue.put({
             "type": "end",
             "data": {"message": "面试结束，感谢您的参与！"}

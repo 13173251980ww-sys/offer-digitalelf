@@ -3,26 +3,30 @@
   "version": "1.0.0",
   "description": "",
   "packageManager": "npm@11.12.1",
-  "main": "src/app.js",
-   "scripts": {
-    "dev": "nodemon src/app.js",
-    "start": "node src/app.js",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "dev:mock": "node src/dev-server.js",
+    "start": "node src/server.js",
     "test": "jest"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
- "dependencies": {
-    "express": "5.2.1",
+  "dependencies": {
     "better-sqlite3": "12.9.0",
-    "dotenv": "17.4.2"
+    "dotenv": "17.4.2",
+    "express": "5.2.1",
+    "mongoose": "^8.24.0"
   },
   "devDependencies": {
     "eslint": "10.0.3",
-    "prettier": "3.8.3",
+    "jest": "30.3.0",
+    "mongodb-memory-server": "^11.1.0",
     "nodemon": "3.1.14",
-    "jest": "30.3.0"
+    "prettier": "3.8.3",
+    "supertest": "^7.2.2"
   },
   "engines": {
     "node": "24.15.0"

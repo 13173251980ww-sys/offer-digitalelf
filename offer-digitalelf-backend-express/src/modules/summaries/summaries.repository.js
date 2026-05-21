@@ -1,13 +1,13 @@
+import { Interview } from "../../models/interview.model.js";
+
 export const summariesRepository = {
-    async getById(id = null) {
-        if(id!=null){
-            return{
-                id: 1,
-                reply_score: 4,
-                expression_score: 48,
-                sum_score: 76
-                
-            }
-        }
-    }
-}
+  async getById(id = null) {
+    if (!id) return null;
+
+    const doc = await Interview.findOne({ session_id: id })
+      .select("-_id -__v")
+      .lean();
+
+    return doc;
+  },
+};

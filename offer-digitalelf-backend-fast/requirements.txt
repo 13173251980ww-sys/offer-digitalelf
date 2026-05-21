@@ -8,3 +8,4 @@ langchain-community>=0.3.0
 dashscope>=1.25.6
 pyaudio>=0.2.11
 langgraph>=0.2.0
+pymongo>=4.12.0
