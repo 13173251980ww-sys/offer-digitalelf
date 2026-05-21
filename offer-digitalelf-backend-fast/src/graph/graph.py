@@ -5,6 +5,7 @@ from ..agents.resume_parse_agent import ResumeParseAgent
 from ..agents.question_generate_agent import QuestionGenerateAgent
 from ..agents.score_analyze_agent import ScoreAnalyzeAgent
 from ..agents.final_report_agent import FinalReportAgent
+from ..agents.follow_up_agent import FollowUpAgent
 from ..utils.tts import synthesize_and_play
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
@@ -17,6 +18,8 @@ class AgentState(TypedDict, total=False):
     interview_log: list[dict]
     final_report: dict
     trace: list[str]
+    pending_follow_up: dict | None
+    follow_up_count: int
 
 def resume_parse_node(state: AgentState) -> AgentState:
     resume_parse_agent = ResumeParseAgent()
@@ -69,6 +72,14 @@ def question_generate_node(state: AgentState) -> AgentState:
     return state
 
 def question_ask_node(state: AgentState) -> AgentState:
+    pending = state.get("pending_follow_up")
+
+    if pending:
+        print("追问："+pending["question"])
+        synthesize_and_play(pending["question"])
+        state['trace'].append(f"[追问] 第{pending['original_question_no']}题追问: {pending['question']}")
+        return state
+
     interview_questions=state.get("interview_questions", [])
 
     idx=state["current_index"]
@@ -87,18 +98,25 @@ def question_ask_node(state: AgentState) -> AgentState:
 def answer_wait_node(state: AgentState) -> AgentState:
     if state["decision"] =="end":
         return state
-    
-    idx=state["current_index"]
-    questions = state["interview_questions"]
 
-    if idx < len(questions):
-        current_q=questions[idx]
-        question_text=current_q["question"]
-        question_no=idx+1
-        ref_answer=current_q["answer"]
+    pending = state.get("pending_follow_up")
+
+    if pending:
+        question_text = pending["question"]
+        question_no = pending["original_question_no"]
+        ref_answer = pending["reference_answer"]
     else:
-        state["decision"]="end"
-        return state
+        idx=state["current_index"]
+        questions = state["interview_questions"]
+
+        if idx < len(questions):
+            current_q=questions[idx]
+            question_text=current_q["question"]
+            question_no=idx+1
+            ref_answer=current_q["answer"]
+        else:
+            state["decision"]="end"
+            return state
 
     #暂停图执行，等待外部输入
     answer=interrupt({
@@ -108,12 +126,19 @@ def answer_wait_node(state: AgentState) -> AgentState:
         "hint": "请输入你的回答"
     })
 
-    state["interview_log"].append({
+    entry = {
         "question_no": question_no,
         "question": question_text,
         "answer": answer,
-        "reference_answer": ref_answer
-    })
+        "reference_answer": ref_answer,
+    }
+
+    if pending:
+        entry["type"] = "follow_up"
+        entry["follow_up_to"] = question_no
+        entry["follow_up_reason"] = pending.get("reason", "")
+
+    state["interview_log"].append(entry)
     return state
 
 def score_analyze_node(state: AgentState) -> AgentState:
@@ -146,16 +171,72 @@ def score_analyze_node(state: AgentState) -> AgentState:
         print(f"[表情评价] {analysis['emotion_notes']}")
     return state
 
+def follow_up_node(state: AgentState) -> AgentState:
+    if state["decision"] == "end":
+        return state
+
+    log = state["interview_log"][-1]
+
+    if log.get("type") == "follow_up":
+        state["decision"] = "next"
+        state["trace"].append("[追问决策] 已是追问回复，跳过追问")
+        return state
+
+    if state.get("follow_up_count", 0) >= 3:
+        state["decision"] = "next"
+        state["trace"].append("[追问决策] 追问次数已达上限(3次)，跳过追问")
+        return state
+
+    analysis = log.get("analysis", {})
+    suggestion = analysis.get("suggestion", "")
+    cons = analysis.get("cons", [])
+
+    if suggestion != "follow_up" or not cons:
+        state["decision"] = "next"
+        state["trace"].append("[追问决策] 无需追问")
+        return state
+
+    follow_up_input = {
+        "original_question": log["question"],
+        "reference_answer": log["reference_answer"],
+        "candidate_answer": log["answer"],
+        "cons": cons,
+        "pros": analysis.get("pros", []),
+    }
+
+    follow_up_agent = FollowUpAgent()
+    result = follow_up_agent.invoke(json.dumps(follow_up_input, ensure_ascii=False))
+    result = json.loads(result)
+
+    if result.get("need_follow_up"):
+        state["pending_follow_up"] = {
+            "question": result["follow_up_question"],
+            "reference_answer": result["follow_up_reference"],
+            "original_question_no": log["question_no"],
+            "reason": result.get("reason", ""),
+        }
+        state["follow_up_count"] = state.get("follow_up_count", 0) + 1
+        state["decision"] = "follow_up"
+        state["trace"].append(f"[追问决策] 生成追问({state['follow_up_count']}/3): {result.get('reason')}")
+        print(f"[追问] {result['follow_up_question']}")
+    else:
+        state["decision"] = "next"
+        state["trace"].append("[追问决策] 分析后决定不追问")
+
+    return state
+
 def decision_node(state: AgentState) -> AgentState:
     if state["decision"] =="end":
         return state
-    
-    idx=state.get("current_index")    
 
+    idx=state.get("current_index")
     state["current_index"] = idx + 1
     state["decision"] = "next"
     state["trace"].append(f"[决策] 进入第{idx+2}题")
     print(f">> 进入第{idx+2}题...")
+
+    if state.get("pending_follow_up"):
+        state["pending_follow_up"] = None
 
     return state
 
@@ -264,6 +345,15 @@ def emotion_stop_node(state: AgentState) -> AgentState:
         state["trace"].append("[表情分析关闭]")
     return state
 
+def route_after_follow_up(state: AgentState) -> str:
+    """追问后的路由：追问→提问，结束→报告，其他→决策"""
+    decision = state.get("decision", "")
+    if decision == "follow_up":
+        return "question_ask"
+    if decision == "end":
+        return "final_report"
+    return "decision"
+
 def route_after_decision(state: AgentState) -> str:
     """决策后的路由：结束则生成报告，否则继续提问"""
     return "final_report" if state.get("decision") == "end" else "question_ask"
@@ -278,6 +368,7 @@ builder.add_node("final_report", final_report_node)
 builder.add_node("emotion_stop", emotion_stop_node)
 builder.add_node("answer_wait", answer_wait_node)
 builder.add_node("score_analyze", score_analyze_node)
+builder.add_node("follow_up", follow_up_node)
 
 builder.add_edge(START, "resume_parse")
 builder.add_edge("resume_parse", "emotion_start")
@@ -285,7 +376,12 @@ builder.add_edge("emotion_start", "question_generate")
 builder.add_edge("question_generate", "question_ask")
 builder.add_edge("question_ask", "answer_wait")
 builder.add_edge("answer_wait", "score_analyze")
-builder.add_edge("score_analyze", "decision")
+builder.add_edge("score_analyze", "follow_up")
+builder.add_conditional_edges("follow_up", route_after_follow_up, {
+    "question_ask": "question_ask",
+    "decision": "decision",
+    "final_report": "final_report",
+})
 builder.add_conditional_edges("decision", route_after_decision, {
     "question_ask": "question_ask",
     "final_report": "final_report",
@@ -300,7 +396,7 @@ config = {"configurable": {"thread_id": "session-1"}}
 
 # 首次运行，会停在第一个 interrupt
 state = graph.invoke(
-    {"trace": [], "current_index": 0, "decision": "next", "interview_log": []},
+    {"trace": [], "current_index": 0, "decision": "next", "interview_log": [], "follow_up_count": 0, "pending_follow_up": None},
     config=config,
 )
 

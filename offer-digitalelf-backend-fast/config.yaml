@@ -4,6 +4,7 @@ aliyun:
   score_analyze_model: qwen-plus
   final_report_model:  qwen-turbo
   question_ask_model: qwen-turbo
+  follow_up_model: qwen-plus
   tts_model: sambert-zhiqi-v1
   tts_voice: zhiqi
   realtime_model: qwen3.5-omni-plus-realtime
