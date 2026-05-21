@@ -41,7 +41,7 @@ import DefaultPatternHover from '@/assets/svgs/button-primary/pattern-hover.svg'
 defineProps({
   label: {
     type: String,
-    default: '存档一',
+    default: '面试存档',
   },
 
   defaultBase: {

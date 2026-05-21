@@ -4,7 +4,7 @@ export function responseWrapper(req, res, next) {
     res.json = (data) => {
         if (data === null || (data && typeof data === 'object' && !('code' in data))) {
             const response = {
-                code: '1',
+                code: 1,
                 msg: '',
                 data: data
             };
