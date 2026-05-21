@@ -27,6 +27,12 @@ def resume_parse_node(state: AgentState) -> AgentState:
     state['trace'].append("[简历解析]")
     return state
     
+def emotion_start_node(state: AgentState) -> AgentState:
+    from ..utils.emotion_analyzer import get_emotion_analyzer
+    analyzer = get_emotion_analyzer()
+    analyzer.start()
+    state["trace"].append("[表情分析启动]")
+    return state
 
 def question_generate_node(state: AgentState) -> AgentState:
     resume_info=state.get("resume_info", {})
@@ -113,18 +119,31 @@ def answer_wait_node(state: AgentState) -> AgentState:
 def score_analyze_node(state: AgentState) -> AgentState:
     if state["decision"] =="end":
         return state
-    
+
     log = state["interview_log"][-1]
+
+    from ..utils.emotion_analyzer import get_emotion_analyzer
+    analyzer = get_emotion_analyzer()
+    emotion_data = analyzer.query_recent(seconds=30) if analyzer.is_running() else {}
+
+    score_input = {
+        **log,
+        "emotion_data": emotion_data
+    }
+
     score_analyze_agent = ScoreAnalyzeAgent()
-    analysis = score_analyze_agent.invoke(json.dumps(log, ensure_ascii=False))
+    analysis = score_analyze_agent.invoke(json.dumps(score_input, ensure_ascii=False))
 
     analysis = json.loads(analysis)
     log["analysis"] = analysis
-    state["trace"].append(f"[分析] L={analysis.get('score_logic')} T={analysis.get('score_tech')} F={analysis.get('score_fluency')} C={analysis.get('score_coverage')}")
+    log["emotion_data"] = emotion_data
+    state["trace"].append(f"[分析] L={analysis.get('score_logic')} T={analysis.get('score_tech')} F={analysis.get('score_fluency')} C={analysis.get('score_coverage')} Conf={analysis.get('score_confidence')}")
 
-    print(f"[评分] 逻辑性={analysis.get('score_logic')} 技术正确性={analysis.get('score_tech')} 语言流畅度={analysis.get('score_fluency')} 关键词覆盖={analysis.get('score_coverage')}")
+    print(f"[评分] 逻辑性={analysis.get('score_logic')} 技术正确性={analysis.get('score_tech')} 语言流畅度={analysis.get('score_fluency')} 关键词覆盖={analysis.get('score_coverage')} 自信表现={analysis.get('score_confidence')}")
     print(f"[优点] 优点：{'; '.join(analysis.get('pros', []))}")
     print(f"[不足] 不足：{'; '.join(analysis.get('cons', []))}")
+    if analysis.get('emotion_notes'):
+        print(f"[表情评价] {analysis['emotion_notes']}")
     return state
 
 def decision_node(state: AgentState) -> AgentState:
@@ -143,10 +162,10 @@ def decision_node(state: AgentState) -> AgentState:
 def final_report_node(state: AgentState) -> AgentState:
     logs = state["interview_log"]
     resume_info = state["resume_info"]
-    #计算平均分（每道题取四维度评分，再对所有题取平均）
-    keys = ["score_logic", "score_tech", "score_fluency", "score_coverage"]
+    #计算平均分（每道题取五维度评分，再对所有题取平均）
+    keys = ["score_logic", "score_tech", "score_fluency", "score_coverage", "score_confidence"]
     per_question = [
-        sum(log["analysis"].get(k, 0) for k in keys) / 4
+        sum(log["analysis"].get(k, 0) for k in keys) / 5
         for log in logs if log.get("analysis")
     ]
     avg = sum(per_question) / len(per_question) if per_question else 0
@@ -200,7 +219,9 @@ def final_report_node(state: AgentState) -> AgentState:
         parts.append(f"参考答案: {log.get('reference_answer', '')}")
         parts.append(f"考生回答: {log.get('answer', '')}")
         if analysis:
-            parts.append(f"评分: 逻辑性={analysis.get('score_logic')} 技术={analysis.get('score_tech')} 流畅度={analysis.get('score_fluency')} 覆盖度={analysis.get('score_coverage')}")
+            parts.append(f"评分: 逻辑性={analysis.get('score_logic')} 技术={analysis.get('score_tech')} 流畅度={analysis.get('score_fluency')} 覆盖度={analysis.get('score_coverage')} 自信表现={analysis.get('score_confidence')}")
+            if analysis.get('emotion_notes'):
+                parts.append(f"表情评语: {analysis['emotion_notes']}")
             pros = analysis.get('pros', [])
             cons = analysis.get('cons', [])
             if pros:
@@ -213,6 +234,21 @@ def final_report_node(state: AgentState) -> AgentState:
     # 整体平均分
     parts.append(f"\n【综合平均分】{avg:.1f}/100")
 
+    # 全程表情情感分析
+    from ..utils.emotion_analyzer import get_emotion_analyzer
+    emotion_analyzer = get_emotion_analyzer()
+    emotion_summary = emotion_analyzer.get_summary() if emotion_analyzer.is_running() else {}
+    if emotion_summary:
+        parts.append("\n【全程表情情感分析】")
+        parts.append(f"主导情绪: {emotion_summary.get('overall_dominant_emotion', 'N/A')}")
+        dist = emotion_summary.get('emotion_distribution', {})
+        if dist:
+            dist_str = ' '.join(f'{k}:{v*100:.0f}%' for k, v in dist.items())
+            parts.append(f"情绪分布: {dist_str}")
+        parts.append(f"平均自信度: {emotion_summary.get('avg_confidence', 0):.2f}")
+        parts.append(f"平均紧张度: {emotion_summary.get('avg_nervousness', 0):.2f}")
+        parts.append(f"平均参与度: {emotion_summary.get('avg_engagement', 0):.2f}")
+
     interview_summary = "\n".join(parts)
 
     summary = final_report_agent.invoke(interview_summary)
@@ -220,6 +256,13 @@ def final_report_node(state: AgentState) -> AgentState:
     print("面试报告已生成"+str(state["final_report"]))
     return state
 
+def emotion_stop_node(state: AgentState) -> AgentState:
+    from ..utils.emotion_analyzer import get_emotion_analyzer
+    analyzer = get_emotion_analyzer()
+    if analyzer.is_running():
+        analyzer.stop()
+        state["trace"].append("[表情分析关闭]")
+    return state
 
 def route_after_decision(state: AgentState) -> str:
     """决策后的路由：结束则生成报告，否则继续提问"""
@@ -227,15 +270,18 @@ def route_after_decision(state: AgentState) -> str:
 
 builder = StateGraph(AgentState)
 builder.add_node("resume_parse",resume_parse_node)
+builder.add_node("emotion_start", emotion_start_node)
 builder.add_node("question_generate", question_generate_node)
 builder.add_node("question_ask", question_ask_node)
 builder.add_node("decision", decision_node)
 builder.add_node("final_report", final_report_node)
+builder.add_node("emotion_stop", emotion_stop_node)
 builder.add_node("answer_wait", answer_wait_node)
 builder.add_node("score_analyze", score_analyze_node)
 
 builder.add_edge(START, "resume_parse")
-builder.add_edge("resume_parse", "question_generate")
+builder.add_edge("resume_parse", "emotion_start")
+builder.add_edge("emotion_start", "question_generate")
 builder.add_edge("question_generate", "question_ask")
 builder.add_edge("question_ask", "answer_wait")
 builder.add_edge("answer_wait", "score_analyze")
@@ -244,7 +290,8 @@ builder.add_conditional_edges("decision", route_after_decision, {
     "question_ask": "question_ask",
     "final_report": "final_report",
 })
-builder.add_edge("final_report",END)
+builder.add_edge("final_report", "emotion_stop")
+builder.add_edge("emotion_stop", END)
 
 
 graph = builder.compile(checkpointer=MemorySaver())

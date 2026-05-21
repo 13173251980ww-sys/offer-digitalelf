@@ -6,6 +6,7 @@ aliyun:
   question_ask_model: qwen-turbo
   tts_model: sambert-zhiqi-v1
   tts_voice: zhiqi
+  realtime_model: qwen3.5-omni-plus-realtime
 
 
 
