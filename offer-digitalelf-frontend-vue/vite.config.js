@@ -25,7 +25,7 @@ export default defineConfig({
         target: "http://localhost:5000",
         changeOrigin: true,
       },
-      "/ws": {
+      "/api-python/ws": {
         target: "ws://localhost:5000",
         ws:true,
         changeOrigin:true

@@ -1,200 +1,134 @@
-// services/ws_server/websocket.js
+// services/websocket/websocket.js
+// 对齐 API 规范: ws://localhost:5000/api-python/ws/interview/{session_id}
+// 服务端 → 客户端单向推送 7 种消息: question, answer, score, emotion, end, error, heartbeat
+// 重连: 指数退避 1s→2s→4s→8s→16s, 最多 5 次
+
+const RECONNECT_SCHEDULE = [1000, 2000, 4000, 8000, 16000]
+const MAX_RECONNECT = RECONNECT_SCHEDULE.length
+
+const WS_BASE = import.meta.env.VITE_WS_BASE_URL || '/api-python/ws'
 
 class WSClient {
-    static instance = null
+  constructor() {
+    this.ws = null
+    this.sessionId = null
+    this.events = {}
+    this.manualClose = false
+    this.reconnectCount = 0
+  }
 
-    static getInstance(url) {
-        if (!WSClient.instance) {
-            WSClient.instance = new WSClient(url)
-        }
-        return WSClient.instance
+  connect(sessionId) {
+    if (this.ws) {
+      this.ws.close()
+      this.ws = null
     }
 
-    constructor(url) {
-        this.url = url
-        this.ws = null
+    this.sessionId = sessionId
+    this.manualClose = false
+    this.reconnectCount = 0
 
-        // 自定义事件池
-        this.events = {}
+    const url = `${WS_BASE}/interview/${sessionId}`
+    this._open(url)
+  }
 
-        // 是否手动关闭
-        this.manualClose = false
+  _open(url) {
+    this.ws = new WebSocket(url)
 
-        // 重连次数
-        this.reconnectCount = 0
-
-        // 最大重连次数
-        this.maxReconnect = 10
-
-        // 心跳
-        this.heartbeatTimer = null
-
-        this.connect()
+    this.ws.onopen = () => {
+      console.log('[WS] connected:', url)
+      this.reconnectCount = 0
+      this.emit('open')
     }
 
-    connect() {
-        //   调用的是浏览器提供的 ws_server 客户端
-        this.ws = new WebSocket(this.url)
+    this.ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data)
 
-        this.ws.onopen = () => {
-            console.log('WebSocket 已连接')
+        // 消息格式: { type: "question", data: {...} }
+        const { type, data } = msg
 
-            this.reconnectCount = 0
-
-            this.startHeartbeat()
-
-            this.emitEvent('open')
-        }
-
-        this.ws.onmessage = (event) => {
-            try {
-                const res = JSON.parse(event.data)
-
-                console.log('收到消息:', res)
-
-                /**
-                 * res:
-                 * {
-                 *   code,
-                 *   msg,
-                 *   data:{
-                 *      type,
-                 *      content
-                 *   }
-                 * }
-                 */
-
-                switch (res.data.type) {
-
-                    case 'chat-question':
-                        this.emitEvent('chat-question', res.data.content)
-                        break
-
-                    case 'chat-answer':
-                        this.emitEvent('chat-answer', res.data.content)
-                        break
-
-                    case 'chat-question-end':
-                        this.emitEvent('chat-question-end')
-                        break
-
-                    default:
-                        console.error('未知消息类型', res)
-                }
-            } catch (e) {
-                console.error('消息解析失败', e)
+        switch (type) {
+          case 'question':
+          case 'answer':
+          case 'score':
+          case 'emotion':
+          case 'end':
+          case 'error':
+          case 'heartbeat':
+            if (type !== 'heartbeat') {
+              console.log('[WS]', type, data)
             }
-
+            this.emit(type, data)
+            break
+          default:
+            console.warn('[WS] unknown message type:', type, msg)
         }
-
-        this.ws.onerror = (err) => {
-            console.error('WebSocket 错误', err)
-
-            this.emitEvent('error', err)
-        }
-
-        this.ws.onclose = () => {
-            console.log('WebSocket 已关闭')
-
-            this.stopHeartbeat()
-
-            this.emitEvent('close')
-
-            if (!this.manualClose) {
-                this.reconnect()
-            }
-        }
+      } catch (e) {
+        console.error('[WS] parse error:', e)
+      }
     }
 
-    // 发送消息
-    send(type, content) {
-        if (this.ws.readyState !== WebSocket.OPEN) {
-            console.error('WebSocket 未连接')
-            return
-        }
-
-        const data = {
-            type,
-            content
-        }
-
-        this.ws.send(JSON.stringify(data))
+    this.ws.onerror = (err) => {
+      console.error('[WS] error:', err)
+      this.emit('error', err)
     }
 
-    // 注册事件
-    on(eventName, callback) {
-        if (!this.events[eventName]) {
-            this.events[eventName] = []
-        }
+    this.ws.onclose = () => {
+      console.log('[WS] closed')
+      this.emit('close')
 
-        this.events[eventName].push(callback)
+      if (!this.manualClose) {
+        this._reconnect()
+      }
+    }
+  }
+
+  _reconnect() {
+    if (this.reconnectCount >= MAX_RECONNECT) {
+      console.log('[WS] max reconnect reached')
+      return
     }
 
-    // 移除事件
-    off(eventName, callback) {
-        if (!this.events[eventName]) return
+    const delay = RECONNECT_SCHEDULE[this.reconnectCount]
+    this.reconnectCount++
+    console.log(`[WS] reconnect ${this.reconnectCount}/${MAX_RECONNECT} in ${delay}ms`)
 
-        this.events[eventName] =
-            this.events[eventName].filter(fn => fn !== callback)
+    const url = `${WS_BASE}/interview/${this.sessionId}`
+    setTimeout(() => this._open(url), delay)
+  }
+
+  on(eventName, callback) {
+    if (!this.events[eventName]) {
+      this.events[eventName] = []
     }
+    this.events[eventName].push(callback)
+  }
 
-    // 触发事件
-    emitEvent(eventName, data) {
-        if (!this.events[eventName]) return
+  off(eventName, callback) {
+    if (!this.events[eventName]) return
+    this.events[eventName] = this.events[eventName].filter(fn => fn !== callback)
+  }
 
-        this.events[eventName].forEach(fn => {
-            fn(data)
-        })
+  emit(eventName, data) {
+    if (!this.events[eventName]) return
+    this.events[eventName].forEach(fn => fn(data))
+  }
+
+  close() {
+    this.manualClose = true
+    if (this.ws) {
+      this.ws.close()
+      this.ws = null
     }
+    this.sessionId = null
+    this.reconnectCount = 0
+  }
 
-    // 自动重连
-    reconnect() {
-        if (this.reconnectCount >= this.maxReconnect) {
-            console.log('达到最大重连次数')
-            return
-        }
-
-        this.reconnectCount++
-
-        console.log(`第 ${this.reconnectCount} 次重连...`)
-
-        setTimeout(() => {
-            this.connect()
-        }, 3000)
-    }
-
-    // 心跳检测
-    startHeartbeat() {
-        this.stopHeartbeat()
-
-        this.heartbeatTimer = setInterval(() => {
-            if (this.ws.readyState === WebSocket.OPEN) {
-                this.ws.send(JSON.stringify({
-                    type: 'ping',
-                    content: 'heartbeat'
-                }))
-            }
-        }, 30000)
-    }
-
-    stopHeartbeat() {
-        if (this.heartbeatTimer) {
-            clearInterval(this.heartbeatTimer)
-            this.heartbeatTimer = null
-        }
-    }
-
-    // 关闭连接
-    close() {
-        this.manualClose = true
-
-        this.stopHeartbeat()
-
-        this.ws.close()
-    }
+  isOpen() {
+    return this.ws && this.ws.readyState === WebSocket.OPEN
+  }
 }
 
-const wsClient = WSClient.getInstance((import.meta.env.WEB_SOCKET_URL))
+const wsClient = new WSClient()
 
 export default wsClient
-

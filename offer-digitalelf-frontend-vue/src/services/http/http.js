@@ -20,7 +20,7 @@ const createHttpClient = (baseURL) => {
     (res) => {
       const data = res.data;
 
-      if (data.code !== "00000") {
+      if (data.code !== "00000" && data.code !== 1) {
         Message.error(data.msg || data.message || "请求失败", 3000);
       }
 
@@ -44,7 +44,7 @@ const createHttpClient = (baseURL) => {
       instance
         .get(url, { params, ...options })
         .then((res) => {
-          if (res.code === "00000" && success) success(res);
+          if ((res.code === "00000" || res.code === 1) && success) success(res);
           else if (fail) fail(res);
         })
         .catch((error) => {
@@ -56,7 +56,7 @@ const createHttpClient = (baseURL) => {
       instance
         .post(url, data, { ...options })
         .then((res) => {
-          if (res.code === "00000" && success) success(res);
+          if ((res.code === "00000" || res.code === 1) && success) success(res);
           else if (fail) fail(res);
         })
         .catch((error) => {
@@ -68,7 +68,7 @@ const createHttpClient = (baseURL) => {
       instance
         .put(url, data, { ...options })
         .then((res) => {
-          if (res.code === "00000" && success) success(res);
+          if ((res.code === "00000" || res.code === 1) && success) success(res);
           else if (fail) fail(res);
         })
         .catch((error) => {
@@ -80,7 +80,7 @@ const createHttpClient = (baseURL) => {
       instance
         .delete(url, { params, ...options })
         .then((res) => {
-          if (res.code === "00000" && success) success(res);
+          if ((res.code === "00000" || res.code === 1) && success) success(res);
           else if (fail) fail(res);
         })
         .catch((error) => {
