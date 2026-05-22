@@ -1,5 +1,8 @@
 <template>
   <div class="interview-summary-page">
+    <router-link to="/main-menu">
+      <Logo class="top-right-logo" />
+    </router-link>
     <div class="content">
 
       <!-- 加载中 -->
@@ -157,6 +160,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import * as echarts from 'echarts'
 import { getSummaryById } from '@/services/api/summaries.js'
+import Logo from '@/components/layout/Logo.vue'
 
 const route = useRoute()
 const sessionId = route.query.id || ''
@@ -363,6 +367,7 @@ onUnmounted(() => {
 <style scoped>
 
 .interview-summary-page{
+  position: relative;
   width: 100%;
   height: 100vh;
   display: flex;
@@ -372,6 +377,13 @@ onUnmounted(() => {
       radial-gradient(circle at bottom right, rgba(3,224,227,0.10), transparent 25%),
       #070707;
   overflow: hidden;
+}
+
+.top-right-logo{
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  z-index: 10;
 }
 
 .content{

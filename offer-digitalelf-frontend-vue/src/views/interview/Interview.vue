@@ -1,5 +1,9 @@
 <template>
   <div class="interview-page">
+    <router-link to="/main-menu">
+      <Logo class="top-left-logo"/>
+    </router-link>
+
     <div class="live2d-container">
       <Live2DCanvas />
     </div>
@@ -121,11 +125,11 @@
 
 <script setup>
 import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
-import Header from '@/components/layout/Header.vue'
 import Live2DCanvas from '@/components/live2d/Live2DCanvas.vue'
 import Upload from '@/views/interview/components/Upload.vue'
 import wsClient from '@/services/websocket/websocket'
 import { pythonHttp } from '@/services/http/http'
+import Logo from "@/components/layout/Logo.vue";
 
 const fileInputRef = ref(null)
 const qaListRef = ref(null)
@@ -236,6 +240,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.top-left-logo{
+  position: absolute;
+  top: 20px;
+  left: 28px;
+  z-index: 10;
+}
+
+
 .interview-page {
   position: relative;
   width: 100%;

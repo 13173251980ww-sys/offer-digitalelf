@@ -1,11 +1,11 @@
 <template>
   <div class="header">
-    <Leave/>
+    <Logo/>
   </div>
 </template>
 
 <script setup>
-import Leave from "@/components/layout/Leave.vue";
+import Logo from "@/components/layout/Logo.vue";
 </script>
 
 <style scoped>
