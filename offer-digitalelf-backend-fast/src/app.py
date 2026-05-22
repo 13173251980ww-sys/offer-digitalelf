@@ -1,6 +1,8 @@
 import asyncio
+import json
 import os
 import shutil
+import uuid
 from datetime import datetime, timezone, timedelta
 
 from fastapi import FastAPI, UploadFile, File, WebSocket, WebSocketDisconnect
@@ -8,6 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .services.session_manager import SessionManager, UPLOADS_DIR
 from .graph.graph import run_interview
+from .agents.resume_parse_agent import ResumeParseAgent
+from .agents.resume_optimize_agent import ResumeOptimizeAgent
 
 app = FastAPI(title="Offer Digital Elf - AI面试系统")
 
@@ -154,3 +158,48 @@ async def interview_ws(websocket: WebSocket, session_id: str):
             upload_dir = UPLOADS_DIR / session.session_id
             if upload_dir.exists():
                 shutil.rmtree(upload_dir, ignore_errors=True)
+
+
+@app.post("/api-python/resume/optimize")
+async def resume_optimize(resume: UploadFile = File(...)):
+    ext = os.path.splitext(resume.filename or "")[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return {
+            "code": 0,
+            "message": f"不支持的文件类型: {ext}，仅支持 jpg/png/webp",
+            "data": None
+        }
+
+    content = await resume.read()
+    if len(content) > MAX_FILE_SIZE:
+        return {
+            "code": 0,
+            "message": "文件大小超过 10MB 限制",
+            "data": None
+        }
+
+    upload_dir = UPLOADS_DIR / "resume_optimize" / str(uuid.uuid4())
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    image_path = str(upload_dir / f"resume{ext}")
+    with open(image_path, "wb") as f:
+        f.write(content)
+
+    try:
+        resume_agent = ResumeParseAgent()
+        resume_json = resume_agent.invoke_with_image("图片为待提取的简历", image_path)
+        resume_info = json.loads(resume_json)
+
+        optimize_agent = ResumeOptimizeAgent()
+        result = optimize_agent.invoke(json.dumps(resume_info, ensure_ascii=False))
+        result = json.loads(result)
+
+        return {
+            "code": 1,
+            "message": "success",
+            "data": {
+                "original_resume": resume_info,
+                **result
+            }
+        }
+    finally:
+        shutil.rmtree(upload_dir, ignore_errors=True)

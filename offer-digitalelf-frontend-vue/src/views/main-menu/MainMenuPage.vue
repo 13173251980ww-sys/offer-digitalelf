@@ -19,7 +19,7 @@
           </div>
         </router-link>
         <div class="phoenix-wrap">
-          <ButtonPhoenix/>
+          <ButtonPhoenix2/>
         </div>
       </div>
     </div>
@@ -34,7 +34,7 @@ import Header from "@/components/layout/Header.vue";
 import Slider from "@/views/main-menu/components/Slider.vue"
 import Footer from "@/components/layout/Footer.vue"
 import ButtonDragon2 from "@/views/main-menu/components/ButtonDragon2.vue";
-import ButtonPhoenix from "@/views/main-menu/components/ButtonPhoenix.vue";
+import ButtonPhoenix2 from "@/views/main-menu/components/ButtonPhoenix2.vue";
 import animation_02 from "@/assets/videos/animation_02.mp4"
 
 const showAnimation = ref(true);
@@ -79,7 +79,7 @@ const showAnimation = ref(true);
 
 .phoenix-wrap {
   position: absolute;
-  left: 924px;
+  left: 800px;
   top: 52px;
   z-index: 1;
 }

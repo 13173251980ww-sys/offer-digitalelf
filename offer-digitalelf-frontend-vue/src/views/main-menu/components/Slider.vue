@@ -27,21 +27,34 @@ onMounted(() => {
 </script>
 
 <style scoped>
-  .slider{
-    position: absolute;
-    top: 61px;
-    left: 0;
-    width: 227px;
-    height: 762px;
-    background-color: rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    gap: 55px;
-    padding-top: 55px;
-    align-items: center;
-    overflow-y: auto;
-    background-image: url("@/assets/pngs/slider.png");
-    background-size: cover;
-    background-position: center;
-  }
+.slider{
+  position: absolute;
+  top: 61px;
+  left: 0;
+  width: 227px;
+  height: 762px;
+  background-color: rgba(0, 0, 0, 0.3);
+
+  display: flex;
+  flex-direction: column;
+  gap: 55px;
+  padding-top: 55px;
+  align-items: center;
+
+  overflow: auto;
+
+  background-image: url("@/assets/pngs/slider.png");
+  background-size: cover;
+  background-position: center;
+
+  /* 隐藏滚动条 */
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge */
+}
+
+.slider::-webkit-scrollbar{
+  width: 0;
+  height: 0;
+  display: none;
+}
 </style>
