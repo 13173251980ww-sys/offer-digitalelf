@@ -17,6 +17,7 @@ import StartPage from "@/views/start/StartPage.vue";
 import MainMenuPage from "@/views/main-menu/MainMenuPage.vue";
 import Interview from "@/views/interview/Interview.vue";
 import InterviewSummary from "@/views/interview-summary/interview-summary.vue";
+import IntelligentPlanning from "@/views/intelligent-planning/intelligent-planning.vue";
 
 const routes = [
   {
@@ -45,6 +46,13 @@ const routes = [
     component: InterviewSummary,
     meta: {
       name: "interview-summary",
+    }
+  },
+  {
+    path: "/intelligent-planning",
+    component: IntelligentPlanning,
+    meta: {
+      name: "intelligent-planning",
     }
   }
 ];

@@ -18,9 +18,11 @@
             <ButtonDragon2/>
           </div>
         </router-link>
-        <div class="phoenix-wrap">
-          <ButtonPhoenix2/>
-        </div>
+        <router-link to="/intelligent-planning">
+          <div class="phoenix-wrap">
+            <ButtonPhoenix2/>
+          </div>
+        </router-link>
       </div>
     </div>
     <Footer/>
