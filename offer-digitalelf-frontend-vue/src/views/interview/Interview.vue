@@ -1,6 +1,5 @@
 <template>
   <div class="interview-page">
-    <Header />
     <div class="live2d-container">
       <Live2DCanvas />
     </div>
@@ -14,14 +13,11 @@
         style="display:none"
         @change="onFileChange"
       />
-      <button class="btn-start" @click="fileInputRef.click()" :disabled="connecting">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        {{ connecting ? '面试启动中...' : '上传简历，开始面试' }}
-      </button>
+      <Upload
+        :disabled="connecting"
+        @click="fileInputRef.click()"
+      />
+      <div class="btn-label">{{ connecting ? '面试启动中...' : '上传简历，开始面试' }}</div>
       <div class="session-badge" v-if="sessionId">
         会话: {{ sessionId.slice(0, 16) }}...
       </div>
@@ -127,6 +123,7 @@
 import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
 import Header from '@/components/layout/Header.vue'
 import Live2DCanvas from '@/components/live2d/Live2DCanvas.vue'
+import Upload from '@/views/interview/components/Upload.vue'
 import wsClient from '@/services/websocket/websocket'
 import { pythonHttp } from '@/services/http/http'
 
@@ -266,8 +263,8 @@ onBeforeUnmount(() => {
 /* ====== 左下角按钮区 ====== */
 .start-zone {
   position: absolute;
-  left: 32px;
-  bottom: 100px;
+  left: 30px;
+  bottom: 2px;
   z-index: 20;
   display: flex;
   flex-direction: column;

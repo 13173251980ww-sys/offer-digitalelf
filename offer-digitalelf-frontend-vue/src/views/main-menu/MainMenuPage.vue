@@ -15,7 +15,7 @@
         ></video>
         <router-link to="/interview">
           <div class="dragon-wrap">
-            <ButtonDragon/>
+            <ButtonDragon2/>
           </div>
         </router-link>
         <div class="phoenix-wrap">
@@ -33,7 +33,7 @@ import {ref} from "vue";
 import Header from "@/components/layout/Header.vue";
 import Slider from "@/views/main-menu/components/Slider.vue"
 import Footer from "@/components/layout/Footer.vue"
-import ButtonDragon from "@/views/main-menu/components/ButtonDragon.vue";
+import ButtonDragon2 from "@/views/main-menu/components/ButtonDragon2.vue";
 import ButtonPhoenix from "@/views/main-menu/components/ButtonPhoenix.vue";
 import animation_02 from "@/assets/videos/animation_02.mp4"
 

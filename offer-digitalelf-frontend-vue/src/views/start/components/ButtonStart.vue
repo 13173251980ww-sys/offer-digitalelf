@@ -1,11 +1,15 @@
 <template>
-  <main class="stage">
+  <button
+    class="stage"
+    :disabled="disabled"
+    @click="emit('click')"
+  >
     <div class="component-wrap" aria-label="Figma 节点 93:163 预览">
       <div
         class="figma-component"
-        :class="{ 'is-timing': currentState === 'Timing' }"
+        :class="{ 'is-timing': currentState === 'Timing' || disabled }"
         data-node-id="93:163"
-        :data-state="currentState"
+        :data-state="disabled ? 'Timing' : currentState"
       >
         <div
           class="figma-component__timing"
@@ -20,7 +24,7 @@
         </div>
       </div>
     </div>
-  </main>
+  </button>
 </template>
 
 <script setup>
@@ -28,6 +32,15 @@ import { onMounted, onUnmounted, ref } from "vue";
 
 import vectorDefault from "@/assets/svgs/button-start/vector-default.svg";
 import vectorTiming from "@/assets/svgs/button-start/vector-timing.svg";
+
+defineProps({
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(["click"]);
 
 const currentState = ref("Default");
 
@@ -68,6 +81,15 @@ onUnmounted(() => {
   align-content: center;
   padding: 48px;
   font-family: Arial, "Microsoft YaHei", sans-serif;
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.stage:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
 .component-wrap {
