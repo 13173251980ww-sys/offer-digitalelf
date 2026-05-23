@@ -2,6 +2,7 @@
   "name": "offer-digitalelf-frontend-vue",
   "version": "0.0.0",
   "private": true,
+  "main": "src/main/index.cjs",
   "type": "module",
   "packageManager": "npm@11.12.1",
   "scripts": {
@@ -11,20 +12,26 @@
     "format": "prettier --write .",
     "test": "vitest",
     "test:report": "vitest run --reporter=json --outputFile=tests/latest.json && node tests/append-test-report.js",
-    "electron": "electron tests/electron.js"
+    "electron:dev": "node src/main/launch.cjs",
+    "electron:dev:all": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && node src/main/launch.cjs\"",
+    "electron:build": "vite build && electron-builder"
   },
   "dependencies": {
     "axios": "1.15.2",
     "echarts": "^6.0.0",
     "element-plus": "^2.14.0",
     "marked": "^18.0.4",
+    "mongodb-memory-server": "^11.1.0",
     "pinia": "3.0.4",
     "vue": "3.5.34",
     "vue-router": "5.0.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.6",
+    "concurrently": "^9.2.1",
     "electron": "41.5.0",
+    "electron-builder": "^26.0.12",
+    "wait-on": "^9.0.3",
     "eslint": "10.0.3",
     "prettier": "3.8.3",
     "tailwindcss": "4.2.1",
@@ -33,5 +40,31 @@
   },
   "engines": {
     "node": "24.15.0"
+  },
+  "build": {
+    "appId": "com.offer-digitalelf.app",
+    "productName": "Offer DigitalElf",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "src/main/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../offer-digitalelf-backend-express",
+        "to": "offer-digitalelf-backend-express",
+        "filter": ["**/*", "!uploads/**/*", "!tests/**/*", "!docs/**/*"]
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "win": {
+      "icon": "src/main/icon.png",
+      "target": "nsis"
+    }
   }
 }

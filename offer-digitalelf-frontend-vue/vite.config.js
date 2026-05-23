@@ -2,15 +2,18 @@ import { fileURLToPath, URL } from "node:url";
 
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vitePluginObsidian from "./src/plugins/vite-plugin-obsidian.js";
+import vitePluginObsidian from "./src/renderer/plugins/vite-plugin-obsidian.js";
 
 // https://vite.dev/config/
 export default defineConfig({
+  root: "./src/renderer",
+  envDir: "../..",
+  base: "./",
   plugins: [vue(), vitePluginObsidian()],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      '@framework': fileURLToPath(new URL('./src/live2d/sdk/framework/src', import.meta.url))
+      "@": fileURLToPath(new URL("./src/renderer", import.meta.url)),
+      '@framework': fileURLToPath(new URL('./src/renderer/live2d/sdk/framework/src', import.meta.url))
     },
   },
   server: {
