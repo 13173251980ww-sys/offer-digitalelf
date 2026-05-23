@@ -39,11 +39,11 @@ FINAL_REPORT_SCHEMA = {
                         "additionalProperties": False,
                         "required": ["score_logic", "score_tech", "score_fluency", "score_coverage", "score_confidence"],
                         "properties": {
-                            "score_logic": {"type": "integer", "minimum": 0, "maximum": 100},
-                            "score_tech": {"type": "integer", "minimum": 0, "maximum": 100},
-                            "score_fluency": {"type": "integer", "minimum": 0, "maximum": 100},
-                            "score_coverage": {"type": "integer", "minimum": 0, "maximum": 100},
-                            "score_confidence": {"type": "integer", "minimum": 0, "maximum": 100},
+                            "score_logic": {"type": "number", "minimum": 0, "maximum": 100},
+                            "score_tech": {"type": "number", "minimum": 0, "maximum": 100},
+                            "score_fluency": {"type": "number", "minimum": 0, "maximum": 100},
+                            "score_coverage": {"type": "number", "minimum": 0, "maximum": 100},
+                            "score_confidence": {"type": "number", "minimum": 0, "maximum": 100},
                         },
                     },
                     "emotion_notes": {"type": "string"},
@@ -87,7 +87,7 @@ FINAL_REPORT_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "final_report",
-        "strict": True,
+        "strict": False,
         "schema": FINAL_REPORT_SCHEMA,
     },
 }

@@ -124,7 +124,26 @@ async def interview_ws(websocket: WebSocket, session_id: str):
         except Exception:
             pass
 
+    # 接收前端消息（文本答案等）
+    async def receive_from_client():
+        try:
+            while session.phase != "ended":
+                try:
+                    raw = await asyncio.wait_for(websocket.receive_text(), timeout=1.0)
+                    msg = json.loads(raw)
+                    if msg.get("type") == "answer":
+                        text = msg.get("text", "")
+                        if text.strip():
+                            await session.client_queue.put(text.strip())
+                except asyncio.TimeoutError:
+                    continue
+                except WebSocketDisconnect:
+                    break
+        except Exception:
+            pass
+
     emotion_task = asyncio.create_task(emotion_stream())
+    receive_task = asyncio.create_task(receive_from_client())
 
     try:
         while True:
@@ -153,6 +172,7 @@ async def interview_ws(websocket: WebSocket, session_id: str):
     except Exception:
         pass
     finally:
+        receive_task.cancel()
         emotion_task.cancel()
         SessionManager.detach_ws(session_id)
         if session.phase == "ended":

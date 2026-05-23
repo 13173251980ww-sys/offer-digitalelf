@@ -10,4 +10,22 @@ export const summariesRepository = {
 
     return doc;
   },
+
+  async saveReport(data) {
+    const doc = await Interview.findOneAndUpdate(
+      { session_id: data.session_id },
+      {
+        session_id: data.session_id,
+        candidate: data.candidate,
+        interview_records: data.interview_records,
+        avg_scores: data.avg_scores,
+        overall_avg: data.overall_avg,
+        summary: data.summary,
+        emotion_analysis: data.emotion_analysis,
+        created_at: new Date(),
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+    return doc;
+  },
 };

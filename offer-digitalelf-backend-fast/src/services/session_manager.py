@@ -26,6 +26,9 @@ class InterviewSession:
     # 通信队列（服务端 → 客户端单向推送）
     server_queue: asyncio.Queue = field(default_factory=asyncio.Queue)
 
+    # 客户端 → 服务端答案队列（前端文本/语音输入）
+    client_queue: asyncio.Queue = field(default_factory=asyncio.Queue)
+
     # WebSocket 连接引用
     ws: Optional[WebSocket] = None
     ws_connected: asyncio.Event = field(default_factory=asyncio.Event)

@@ -258,11 +258,18 @@ def final_report_node(state: AgentState) -> AgentState:
     resume_info = state["resume_info"]
 
     keys = ["score_logic", "score_tech", "score_fluency", "score_coverage", "score_confidence"]
-    per_question = [
-        sum(log["analysis"].get(k, 0) for k in keys) / 5
-        for log in logs if log.get("analysis")
-    ]
-    avg = sum(per_question) / len(per_question) if per_question else 0
+
+    # 从实际评分数据计算各维度平均分（而非依赖 AI 模型生成）
+    scored_logs = [log for log in logs if log.get("analysis")]
+    if scored_logs:
+        computed_avg_scores = {
+            f"{k}_avg": round(sum(log["analysis"].get(k, 0) for log in scored_logs) / len(scored_logs), 1)
+            for k in keys
+        }
+        computed_overall_avg = round(sum(computed_avg_scores.values()) / len(keys), 1)
+    else:
+        computed_avg_scores = {f"{k}_avg": 0 for k in keys}
+        computed_overall_avg = 0
 
     final_report_agent = FinalReportAgent()
 
@@ -320,7 +327,11 @@ def final_report_node(state: AgentState) -> AgentState:
             if analysis.get('summary'):
                 parts.append(f"点评: {analysis['summary']}")
 
-    parts.append(f"\n【综合平均分】{avg:.1f}/100")
+    # 传入计算好的平均分供 AI 参考
+    parts.append(f"\n【各维度平均分（已计算，请直接使用以下数值）】")
+    for k in keys:
+        parts.append(f"{k}_avg: {computed_avg_scores[f'{k}_avg']:.1f}")
+    parts.append(f"overall_avg: {computed_overall_avg:.1f}")
 
     from ..utils.emotion_analyzer import get_emotion_analyzer
     emotion_analyzer = get_emotion_analyzer()
@@ -339,6 +350,11 @@ def final_report_node(state: AgentState) -> AgentState:
     interview_summary = "\n".join(parts)
     summary = final_report_agent.invoke(interview_summary)
     state["final_report"] = json.loads(summary)
+
+    # 用实际计算的数值覆盖 AI 模型可能编造的 avg_scores 和 overall_avg
+    state["final_report"]["avg_scores"] = computed_avg_scores
+    state["final_report"]["overall_avg"] = round(computed_overall_avg, 1)
+
     print("面试报告已生成" + str(state["final_report"]))
     return state
 
@@ -490,8 +506,24 @@ async def run_interview(session) -> None:
             # 4. 服务端本地播放 TTS 音频
             await loop.run_in_executor(None, winsound.PlaySound, audio_bytes, winsound.SND_MEMORY)
 
-            # 服务端本地采集语音回答（麦克风 ASR，失败 fallback 键盘）
-            answer = await loop.run_in_executor(None, get_user_answer)
+            # 5. 并行等待答案：语音输入（默认）和前端文本输入 同时可用，谁先到用谁
+            voice_task = asyncio.create_task(
+                asyncio.wait_for(loop.run_in_executor(None, get_user_answer), timeout=120)
+            )
+            text_task = asyncio.create_task(session.client_queue.get())
+
+            done, pending = await asyncio.wait(
+                [voice_task, text_task],
+                return_when=asyncio.FIRST_COMPLETED
+            )
+
+            for task in pending:
+                task.cancel()
+
+            if done:
+                answer = list(done)[0].result()
+            else:
+                answer = ""
 
             # 推送识别到的回答给前端展示
             await session.server_queue.put({
@@ -509,14 +541,21 @@ async def run_interview(session) -> None:
 
         # 面试结束，发送报告
         final_report = state.get("final_report", {})
-        await session.server_queue.put({
-            "type": "report",
-            "data": final_report
-        })
+        if final_report:
+            await session.server_queue.put({
+                "type": "report",
+                "data": final_report
+            })
 
-        # 持久化到 MongoDB
-        from ..utils.mongodb import save_report
-        await loop.run_in_executor(None, save_report, session.session_id, final_report)
+            # 持久化到 MongoDB
+            try:
+                from ..utils.mongodb import save_report
+                doc_id = await loop.run_in_executor(None, save_report, session.session_id, final_report)
+                print(f"[MongoDB] 报告已保存: {doc_id}")
+            except Exception as e:
+                print(f"[MongoDB] 保存报告失败: {e}")
+        else:
+            print("[警告] final_report 为空，跳过保存")
 
         await session.server_queue.put({
             "type": "end",

@@ -15,30 +15,34 @@ SCORE_SCHEMA = {
     ],
     "properties": {
         "score_logic": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "maximum": 100,
+            "description": "逻辑性评分 0-100",
         },
         "score_tech": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "maximum": 100,
+            "description": "技术正确性评分 0-100",
         },
         "score_fluency": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "maximum": 100,
+            "description": "语言流畅度评分 0-100",
         },
         "score_coverage": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "maximum": 100,
+            "description": "关键点覆盖评分 0-100",
         },
         "score_confidence": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "maximum": 100,
-            "description": "基于表情分析的综合自信/表现评分",
+            "description": "基于表情分析的综合自信/表现评分 0-100",
         },
         "pros": {
             "type": "array",
@@ -66,7 +70,7 @@ SCORE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "score_analyze",
-        "strict": True,
+        "strict": False,
         "schema": SCORE_SCHEMA,
     },
 }
