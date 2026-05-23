@@ -20,7 +20,48 @@
         </button>
       </div>
 
-      <div class="content-area">
+      <div class="content-area notes-tab-content" v-if="activeTab === 'notes'">
+        <aside class="notes-sidebar">
+          <NoteList
+            :notes="filteredNotes"
+            :selectedId="selectedNote?.id"
+            :searchQuery="noteSearchQuery"
+            @select="onSelectNote"
+            @search="onNoteSearch"
+          />
+        </aside>
+        <main class="notes-main">
+          <div class="notes-sub-tabs">
+            <button
+              class="notes-sub-tab-btn"
+              :class="{ active: notesViewMode === 'viewer' }"
+              @click="notesViewMode = 'viewer'"
+            >笔记内容</button>
+            <button
+              class="notes-sub-tab-btn"
+              :class="{ active: notesViewMode === 'graph' }"
+              @click="notesViewMode = 'graph'"
+            >知识图谱</button>
+          </div>
+          <div class="notes-sub-content">
+            <NoteViewer
+              v-show="notesViewMode === 'viewer'"
+              :note="selectedNote"
+              :allNotes="vaultData.notes"
+              :images="vaultData.images"
+              @navigate="onNoteNavigate"
+            />
+            <KnowledgeGraph
+              v-show="notesViewMode === 'graph'"
+              :graph="vaultData.graph"
+              :visible="notesViewMode === 'graph'"
+              @select="onGraphSelect"
+            />
+          </div>
+        </main>
+      </div>
+
+      <div class="content-area" v-else>
         <!-- ==================== Tab 1: 岗位搜索 ==================== -->
         <div v-show="activeTab === 'job-search'" class="tab-panel">
           <div class="panel-left">
@@ -393,16 +434,66 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import Logo from '@/components/layout/Logo.vue'
+import NoteList from './components/NoteList.vue'
+import NoteViewer from './components/NoteViewer.vue'
+import KnowledgeGraph from './components/KnowledgeGraph.vue'
 import { searchJobs } from '@/services/api/job-search.js'
 import { optimizeResume } from '@/services/api/resume-optimize.js'
 import { getProgress } from '@/services/api/progress.js'
+import vaultDataRaw from 'virtual:obsidian-vault'
+
+// ── notes state ──
+const vaultData = ref(vaultDataRaw)
+const selectedNote = ref(vaultData.value.notes[0] || null)
+const noteSearchQuery = ref('')
+const notesViewMode = ref('viewer')
+
+const filteredNotes = computed(() => {
+  const q = noteSearchQuery.value.trim().toLowerCase()
+  if (!q) return vaultData.value.notes
+  return vaultData.value.notes.filter(n =>
+    n.title.toLowerCase().includes(q)
+  )
+})
+
+function onSelectNote(note) {
+  selectedNote.value = note
+}
+
+function onNoteSearch(query) {
+  noteSearchQuery.value = query
+}
+
+function onNoteNavigate(title) {
+  // Prefer note in the same folder as current, then fallback to any match
+  let note = null
+  if (selectedNote.value?.folder) {
+    note = vaultData.value.notes.find(n => n.title === title && n.folder === selectedNote.value.folder)
+  }
+  if (!note) {
+    note = vaultData.value.notes.find(n => n.title === title)
+  }
+  if (note) {
+    selectedNote.value = note
+    notesViewMode.value = 'viewer'
+  }
+}
+
+function onGraphSelect(id) {
+  const note = vaultData.value.notes.find(n => n.id === id)
+  if (note) {
+    selectedNote.value = note
+    notesViewMode.value = 'viewer'
+  }
+}
 
 const tabs = [
   { key: 'job-search', label: '岗位搜索', icon: '🔍' },
   { key: 'resume-optimize', label: '简历优化', icon: '📝' },
-  { key: 'progress', label: '面试进度', icon: '📈' }
+  { key: 'progress', label: '面试进度', icon: '📈' },
+  { key: 'notes', label: '知识笔记', icon: '📓' }
 ]
 
 const activeTab = ref('job-search')
@@ -477,6 +568,9 @@ function scoreCellClass(values, idx) {
 
 function switchTab(key) {
   activeTab.value = key
+  if (key === 'notes') {
+    nextTick(() => { window.dispatchEvent(new Event('resize')) })
+  }
 }
 
 function readPreviewUrl(file) {
@@ -1406,6 +1500,73 @@ function searchProgress() {
   border: 1px solid rgba(26,95,255,0.08);
   border-radius: var(--radius-16);
   padding: 18px 22px;
+}
+
+/* ── Notes Tab ── */
+
+.notes-tab-content {
+  display: flex;
+  gap: 0;
+  height: 100%;
+}
+
+.notes-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: rgba(0,39,128,0.06);
+  border: 1px solid rgba(26,95,255,0.1);
+  border-radius: var(--radius-16);
+  overflow: hidden;
+}
+
+.notes-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: 16px;
+  min-width: 0;
+  background: rgba(0,39,128,0.06);
+  border: 1px solid rgba(26,95,255,0.1);
+  border-radius: var(--radius-16);
+  overflow: hidden;
+}
+
+.notes-sub-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(26,95,255,0.08);
+  flex-shrink: 0;
+}
+
+.notes-sub-tab-btn {
+  background: transparent;
+  border: 1px solid rgba(26,95,255,0.08);
+  color: #8c8c8c;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 20px;
+  border-radius: var(--radius-8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.notes-sub-tab-btn:hover {
+  color: #bfbfbf;
+  border-color: rgba(26,95,255,0.2);
+}
+
+.notes-sub-tab-btn.active {
+  color: #ffffff;
+  background: rgba(26,95,255,0.15);
+  border-color: rgba(3,224,227,0.35);
+}
+
+.notes-sub-content {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* Scrollbar */

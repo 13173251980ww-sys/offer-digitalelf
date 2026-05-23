@@ -1,35 +1,37 @@
-# Dependencies
+# ===== Dependencies =====
 node_modules/
 .venv/
 
-# Build outputs
+# ===== Build outputs =====
 dist/
 dist-ssr/
 build/
 release/
 out/
 
-# Environment files
+# ===== Environment files =====
 .env
 .env.local
 .env.*.local
 
-# Logs
+# ===== Logs =====
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# IDE
+# ===== IDE =====
 .idea/
 .vscode/
+*.swp
+*.swo
 
-# OS
+# ===== OS =====
 .DS_Store
 Thumbs.db
 
-# Python
+# ===== Python =====
 __pycache__/
 *.py[cod]
 *.pyo
@@ -38,12 +40,12 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Node / Vite
+# ===== Node / Vite =====
 .eslintcache
 *.tsbuildinfo
 .vite/
 
-# electron
+# ===== Electron =====
 *.asar
 *.blockmap
 *.dmg
@@ -52,3 +54,14 @@ htmlcov/
 *.snap
 *.deb
 *.rpm
+
+# ===== User uploads (never commit user data) =====
+uploads/
+
+# ===== Claude local settings =====
+**/.claude/settings.local.json
+
+# ===== Test artifacts (auto-generated, change every run) =====
+**/tests/latest.json
+**/tests/test-history.json
+**/tests/test-report.md
