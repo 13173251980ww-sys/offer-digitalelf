@@ -1,0 +1,525 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Offer Digital Elf - Express API",
+    "description": "面试档案管理、面试详情汇总、候选人进度追踪 API",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Offer Digital Elf Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3001",
+      "description": "本地开发服务器"
+    }
+  ],
+  "tags": [
+    { "name": "archives", "description": "面试档案列表" },
+    { "name": "summaries", "description": "面试详情汇总" },
+    { "name": "progress", "description": "候选人进度追踪" }
+  ],
+  "paths": {
+    "/api-node/archives": {
+      "get": {
+        "tags": ["archives"],
+        "summary": "获取面试档案列表",
+        "description": "返回所有候选人的面试档案列表，包含 session_id 和显示名称。按创建时间倒序排列。",
+        "operationId": "getArchives",
+        "responses": {
+          "200": {
+            "description": "成功返回档案列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseWrapper"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "正常响应",
+                    "value": {
+                      "code": "1",
+                      "msg": "",
+                      "data": {
+                        "namelist": [
+                          {
+                            "name": "张三 · Java开发工程师",
+                            "id": "a1b2c3d4e5f6a7b8"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-node/summaries": {
+      "get": {
+        "tags": ["summaries"],
+        "summary": "获取面试详情",
+        "description": "根据 session_id 获取完整的面试详情报告，包含候选人信息、问答记录、评分、情绪分析等。",
+        "operationId": "getSummaryById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "面试的 session_id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "a1b2c3d4e5f6a7b8"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回面试详情（未找到时 data 为 null）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseWrapper"
+                },
+                "examples": {
+                  "found": {
+                    "summary": "找到记录",
+                    "value": {
+                      "code": "1",
+                      "msg": "",
+                      "data": {
+                        "session_id": "a1b2c3d4e5f6a7b8",
+                        "candidate": {
+                          "name": "张三",
+                          "target_role": "Java开发工程师",
+                          "years_experience": 3,
+                          "skills": ["Java", "Spring Boot", "Redis", "MySQL"]
+                        },
+                        "interview_records": [
+                          {
+                            "question_no": 1,
+                            "question": "请介绍一下你的项目经验",
+                            "answer": "我在项目中主要负责...",
+                            "scores": {
+                              "score_logic": 85,
+                              "score_tech": 80,
+                              "score_fluency": 90,
+                              "score_coverage": 75,
+                              "score_confidence": 88
+                            },
+                            "emotion_notes": "回答流畅，表达清晰"
+                          }
+                        ],
+                        "avg_scores": {
+                          "score_logic_avg": 82.5,
+                          "score_tech_avg": 82.5,
+                          "score_fluency_avg": 84.0,
+                          "score_coverage_avg": 78.5,
+                          "score_confidence_avg": 81.5
+                        },
+                        "overall_avg": 81.8,
+                        "summary": "候选人具备较强 Java 后端开发能力...",
+                        "emotion_analysis": {
+                          "overall_dominant_emotion": "专注",
+                          "emotion_distribution": {},
+                          "avg_confidence": 0.7,
+                          "avg_nervousness": 0.25,
+                          "avg_engagement": 0.8,
+                          "comment": "整体情绪稳定"
+                        },
+                        "created_at": "2026-05-10T01:00:00.000Z"
+                      }
+                    }
+                  },
+                  "notFound": {
+                    "summary": "未找到记录",
+                    "value": {
+                      "code": "1",
+                      "msg": "",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["summaries"],
+        "summary": "创建或更新面试报告",
+        "description": "通过 upsert 方式创建或更新面试报告。如果 session_id 已存在则替换整条记录，否则插入新记录。",
+        "operationId": "upsertSummary",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewReport"
+              },
+              "example": {
+                "session_id": "a1b2c3d4e5f6a7b8",
+                "candidate": {
+                  "name": "张三",
+                  "target_role": "Java开发工程师",
+                  "years_experience": 3,
+                  "skills": ["Java", "Spring Boot"]
+                },
+                "interview_records": [
+                  {
+                    "question_no": 1,
+                    "question": "请介绍你的项目经验",
+                    "answer": "我在项目中主要负责...",
+                    "scores": {
+                      "score_logic": 85,
+                      "score_tech": 80,
+                      "score_fluency": 90,
+                      "score_coverage": 75,
+                      "score_confidence": 88
+                    },
+                    "emotion_notes": "表达流畅"
+                  }
+                ],
+                "avg_scores": {
+                  "score_logic_avg": 82.5,
+                  "score_tech_avg": 82.5,
+                  "score_fluency_avg": 84.0,
+                  "score_coverage_avg": 78.5,
+                  "score_confidence_avg": 81.5
+                },
+                "overall_avg": 81.8,
+                "summary": "候选人具备较强 Java 后端开发能力",
+                "emotion_analysis": {
+                  "overall_dominant_emotion": "专注",
+                  "emotion_distribution": {},
+                  "avg_confidence": 0.7,
+                  "avg_nervousness": 0.25,
+                  "avg_engagement": 0.8,
+                  "comment": "整体情绪稳定"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功创建或更新面试报告",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseWrapper"
+                },
+                "example": {
+                  "code": "1",
+                  "msg": "",
+                  "data": {
+                    "session_id": "a1b2c3d4e5f6a7b8",
+                    "candidate": {
+                      "name": "张三",
+                      "target_role": "Java开发工程师",
+                      "years_experience": 3,
+                      "skills": ["Java", "Spring Boot"]
+                    },
+                    "interview_records": [],
+                    "avg_scores": {},
+                    "overall_avg": 81.8,
+                    "summary": "...",
+                    "emotion_analysis": {},
+                    "created_at": "2026-05-10T01:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-node/progress": {
+      "get": {
+        "tags": ["progress"],
+        "summary": "获取候选人进度追踪",
+        "description": "根据候选人姓名，查询其所有面试记录，分析各维度的能力趋势（上升/下降/稳定），识别最弱维度，并生成改进建议。趋势判定：变化 > +2 为上升，< -2 为下降，介于 -2 到 +2 之间为稳定。",
+        "operationId": "getProgress",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "候选人姓名",
+            "schema": {
+              "type": "string"
+            },
+            "example": "陈树硕"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回进度数据；name 缺失或未找到记录时 code=0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseWrapper"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "成功响应",
+                    "value": {
+                      "code": 1,
+                      "msg": "",
+                      "data": {
+                        "candidate_name": "陈树硕",
+                        "target_role": "前端开发工程师",
+                        "total_interviews": 3,
+                        "interviews": [
+                          {
+                            "session_id": "cs-tree-20260510-a1b2",
+                            "created_at": "2026-05-10T01:00:00.000Z",
+                            "target_role": "前端开发工程师",
+                            "overall_avg": 65.3,
+                            "avg_scores": {
+                              "score_logic_avg": 69.7,
+                              "score_tech_avg": 63.8,
+                              "score_fluency_avg": 70.8,
+                              "score_coverage_avg": 59.2,
+                              "score_confidence_avg": 63.2
+                            }
+                          }
+                        ],
+                        "trend": {
+                          "overall": {
+                            "values": [65.3, 74.2, 81.7],
+                            "direction": "up",
+                            "change": 16.4
+                          },
+                          "score_tech_avg": {
+                            "values": [63.8, 74.0, 80.5],
+                            "direction": "up",
+                            "change": 16.7
+                          },
+                          "score_logic_avg": {
+                            "values": [69.7, 78.0, 85.2],
+                            "direction": "up",
+                            "change": 15.5
+                          },
+                          "score_coverage_avg": {
+                            "values": [59.2, 70.3, 78.3],
+                            "direction": "up",
+                            "change": 19.1
+                          },
+                          "score_fluency_avg": {
+                            "values": [70.8, 75.8, 83.2],
+                            "direction": "up",
+                            "change": 12.4
+                          },
+                          "score_confidence_avg": {
+                            "values": [63.2, 72.8, 81.5],
+                            "direction": "up",
+                            "change": 18.3
+                          }
+                        },
+                        "weakest_dimension": {
+                          "name": "知识覆盖",
+                          "key": "score_coverage_avg",
+                          "avg": 69.3,
+                          "trend": "up",
+                          "suggestion": "知识覆盖广度在扩展（+19.1分），建议保持多阅读技术文章和开源项目的习惯。"
+                        },
+                        "summary": "整体趋势向好，综合评分从 65.3 分提升至 81.7 分，进步 16.4 分。"
+                      }
+                    }
+                  },
+                  "missingName": {
+                    "summary": "缺少必填参数",
+                    "value": {
+                      "code": 0,
+                      "msg": "缺少必填参数 name",
+                      "data": null
+                    }
+                  },
+                  "notFound": {
+                    "summary": "未找到记录",
+                    "value": {
+                      "code": 0,
+                      "msg": "未找到 张三 的面试记录",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResponseWrapper": {
+        "type": "object",
+        "description": "统一响应包裹格式",
+        "properties": {
+          "code": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "integer" }
+            ],
+            "description": "状态码，1=成功，0=失败"
+          },
+          "msg": {
+            "type": "string",
+            "description": "消息提示"
+          },
+          "data": {
+            "description": "响应数据，失败时为 null"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 0 },
+          "msg": { "type": "string", "example": "错误描述" },
+          "data": { "type": "null" }
+        }
+      },
+      "InterviewReport": {
+        "type": "object",
+        "required": ["session_id", "candidate", "interview_records"],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "面试会话唯一标识"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "interview_records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterviewRecord"
+            }
+          },
+          "avg_scores": {
+            "$ref": "#/components/schemas/AvgScores"
+          },
+          "overall_avg": {
+            "type": "number",
+            "description": "综合平均分"
+          },
+          "summary": {
+            "type": "string",
+            "description": "面试总结"
+          },
+          "emotion_analysis": {
+            "$ref": "#/components/schemas/EmotionAnalysis"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间"
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "候选人姓名" },
+          "target_role": { "type": "string", "description": "目标岗位" },
+          "years_experience": { "type": "number", "description": "工作年限" },
+          "skills": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "技能列表"
+          }
+        }
+      },
+      "InterviewRecord": {
+        "type": "object",
+        "properties": {
+          "question_no": { "type": "integer", "description": "题号" },
+          "question": { "type": "string", "description": "面试问题" },
+          "answer": { "type": "string", "description": "候选人回答" },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "emotion_notes": { "type": "string", "description": "情绪备注" }
+        }
+      },
+      "Scores": {
+        "type": "object",
+        "description": "五维评分（0-100）",
+        "properties": {
+          "score_logic": { "type": "integer", "description": "逻辑思维" },
+          "score_tech": { "type": "integer", "description": "技术能力" },
+          "score_fluency": { "type": "integer", "description": "语言表达" },
+          "score_coverage": { "type": "integer", "description": "知识覆盖" },
+          "score_confidence": { "type": "integer", "description": "自信程度" }
+        }
+      },
+      "AvgScores": {
+        "type": "object",
+        "description": "各维度平均分",
+        "properties": {
+          "score_logic_avg": { "type": "number" },
+          "score_tech_avg": { "type": "number" },
+          "score_fluency_avg": { "type": "number" },
+          "score_coverage_avg": { "type": "number" },
+          "score_confidence_avg": { "type": "number" }
+        }
+      },
+      "EmotionAnalysis": {
+        "type": "object",
+        "properties": {
+          "overall_dominant_emotion": { "type": "string", "description": "主导情绪" },
+          "emotion_distribution": { "type": "object", "description": "情绪分布" },
+          "avg_confidence": { "type": "number", "description": "平均自信度" },
+          "avg_nervousness": { "type": "number", "description": "平均紧张度" },
+          "avg_engagement": { "type": "number", "description": "平均参与度" },
+          "comment": { "type": "string", "description": "情绪总评" }
+        }
+      }
+    }
+  }
+}

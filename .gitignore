@@ -58,6 +58,9 @@ htmlcov/
 # ===== User uploads (never commit user data) =====
 uploads/
 
+# ===== Embedded database (never commit db files) =====
+mongodb-data/
+
 # ===== Claude local settings =====
 **/.claude/settings.local.json
 

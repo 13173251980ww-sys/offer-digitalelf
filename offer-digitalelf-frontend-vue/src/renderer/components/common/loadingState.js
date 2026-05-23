@@ -1,0 +1,10 @@
+import { ref } from 'vue'
+
+// 路由跳转的全局 loading 状态
+export const isRouteLoading = ref(false)
+export const routeLoadingText = ref('加载中...')
+
+export function shouldShowLoading(fromPath, toPath) {
+  if (!fromPath || !toPath) return false
+  return fromPath !== toPath
+}

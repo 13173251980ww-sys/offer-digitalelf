@@ -1,0 +1,54 @@
+/*字体样式*/
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-h1-family: Inter;
+  --font-h1-weight: 400;
+  --font-h1-size: 32px;
+  --font-h1-letter-spacing: 0%;
+
+  --font-h2-family: Inter;
+  --font-h2-weight: 400;
+  --font-h2-size: 24px;
+  --font-h2-letter-spacing: 0%;
+
+  --font-body-family: Inter;
+  --font-body-weight: 400;
+  --font-body-size: 16px;
+  --font-body-letter-spacing: 0%;
+}
+
+.text-h1 {
+  font-family: var(--font-h1-family), sans-serif;
+  font-weight: var(--font-h1-weight);
+  font-size: var(--font-h1-size);
+  letter-spacing: var(--font-h1-letter-spacing);
+}
+
+.text-h2 {
+  font-family: var(--font-h2-family), sans-serif;
+  font-weight: var(--font-h2-weight);
+  font-size: var(--font-h2-size);
+  letter-spacing: var(--font-h2-letter-spacing);
+}
+
+.text-body {
+  font-family: var(--font-body-family), sans-serif;
+  font-weight: var(--font-body-weight);
+  font-size: var(--font-body-size);
+  letter-spacing: var(--font-body-letter-spacing);
+}
+
+/*颜色样式*/
+:root {
+  --bg-primary: #000000;
+  --bg-secondary: #070707;
+  --bg-tertiary: #292b2c;
+  --s-primary: #565858;
+}

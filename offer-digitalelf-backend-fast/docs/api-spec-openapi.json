@@ -1,29 +1,47 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Offer Digital Elf - AI面试系统",
-    "description": "## 业务流程\n1. POST /api-python/interview/start 上传简历图片 → 获得 session_id\n2. WebSocket /api-python/ws/interview/{session_id} 建立长连接 → 接收面试进度推送\n\n## 通用响应\n- code=1 成功, code=0 失败",
-    "version": "1.0.0"
+    "title": "Offer Digital Elf - FastAPI AI Interview System",
+    "description": "AI 面试系统 API —— 面试流程管理、简历解析与优化、岗位搜索、实时 WebSocket 通信",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Offer Digital Elf Team"
+    }
   },
   "servers": [
-    { "url": "http://localhost:5000", "description": "本地开发" }
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "本地开发服务器"
+    }
   ],
   "tags": [
-    { "name": "REST接口", "description": "HTTP REST API" },
-    { "name": "WebSocket通信", "description": "ws://localhost:5000/api-python/ws/interview/{session_id} — 服务端单向推送" }
+    { "name": "system", "description": "系统/健康检查" },
+    { "name": "interview", "description": "AI 面试流程" },
+    { "name": "resume", "description": "简历优化与岗位搜索" }
   ],
   "paths": {
-    "/api-python/": {
+    "/": {
       "get": {
-        "tags": ["REST接口"],
-        "summary": "健康检查",
-        "operationId": "healthCheck",
+        "tags": ["system"],
+        "summary": "根路径 / 健康检查",
+        "description": "返回系统名称，用于验证服务是否正常运行。",
+        "operationId": "root",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "服务正常",
             "content": {
               "application/json": {
-                "example": { "message": "Offer Digital Elf AI Interview System" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Offer Digital Elf AI System"
+                }
               }
             }
           }
@@ -32,10 +50,10 @@
     },
     "/api-python/interview/start": {
       "post": {
-        "tags": ["REST接口"],
-        "summary": "上传简历图片，创建面试会话",
-        "description": "上传简历图片（jpg/png/webp，≤10MB），返回 session_id 用于后续 WebSocket 连接。\n\n返回的 session_id 填入 WebSocket URL：`ws://localhost:5000/api-python/ws/interview/{session_id}`",
-        "operationId": "interviewStart",
+        "tags": ["interview"],
+        "summary": "开始面试",
+        "description": "上传简历图片，创建面试会话，并在后台启动 AI 面试流程（简历解析 → 情绪分析 → 问题生成 → 问答评分 → 最终报告）。返回 session_id 后，前端需通过 WebSocket 连接进行实时交互。",
+        "operationId": "startInterview",
         "requestBody": {
           "required": true,
           "content": {
@@ -47,7 +65,7 @@
                   "resume": {
                     "type": "string",
                     "format": "binary",
-                    "description": "简历图片文件（jpg/jpeg/png/webp，≤10MB）"
+                    "description": "简历图片文件（jpg / jpeg / png / webp），最大 10MB"
                   }
                 }
               }
@@ -56,31 +74,34 @@
         },
         "responses": {
           "200": {
-            "description": "业务响应",
+            "description": "操作结果（通过 code 字段判断成功/失败）",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HttpResponse"
+                  "$ref": "#/components/schemas/FastResponse"
                 },
                 "examples": {
                   "success": {
+                    "summary": "创建成功",
                     "value": {
                       "code": 1,
                       "message": "success",
                       "data": {
                         "session_id": "a1b2c3d4e5f6a7b8",
-                        "created_at": "2026-05-21T18:30:00+08:00"
+                        "created_at": "2026-05-23 14:30:00"
                       }
                     }
                   },
-                  "invalidType": {
+                  "invalidFileType": {
+                    "summary": "文件类型不支持",
                     "value": {
                       "code": 0,
                       "message": "不支持的文件类型: .pdf，仅支持 jpg/png/webp",
                       "data": null
                     }
                   },
-                  "tooLarge": {
+                  "fileTooLarge": {
+                    "summary": "文件过大",
                     "value": {
                       "code": 0,
                       "message": "文件大小超过 10MB 限制",
@@ -94,25 +115,202 @@
         }
       }
     },
-    "/api-python/ws/interview/{session_id}": {
-      "description": "## 面试实时通信 WebSocket\n\n连接地址：`ws://localhost:5000/api-python/ws/interview/{session_id}`\n\n**数据方向：服务端 → 客户端（单向推送）**\n\n所有输入（语音回答、摄像头表情）均由服务端本地设备直接采集，不经过前端。前端仅作展示。\n\n### 服务端推送消息类型（共8种）\n\n| 消息type | 说明 | 参考Schema |\n|----------|------|------------|\n| question | 面试题目（TTS同步播报） | WsQuestion |\n| answer | 麦克风采集+ASR识别后的回答文本 | WsAnswer |\n| score | 五维度评分+优缺点 | WsScore |\n| emotion | 实时表情分析（每3秒） | WsEmotion |\n| report | 最终面试报告 | WsReport |\n| end | 面试结束通知 | WsEnd |\n| error | 异常信息 | WsError |\n| heartbeat | 心跳保活（30秒间隔） | WsHeartbeat |\n\n### 重连机制\n- 客户端断开后，服务端保留会话 5 分钟\n- 5 分钟内同一 session_id 重连即可恢复\n- 前端重连策略：指数退避 1s→2s→4s→8s→16s，最多 5 次",
-      "get": {
-        "tags": ["WebSocket通信"],
-        "summary": "面试实时通信 WebSocket",
-        "description": "WebSocket 长连接，服务端单向推送面试进度到前端展示。请在 Apifox 中手动创建 WebSocket 接口，URL 为 ws://localhost:5000/api-python/ws/interview/{session_id}",
-        "operationId": "interviewWebSocket",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" },
-            "description": "面试会话 ID（从 POST /api-python/interview/start 返回）"
+    "/api-python/resume/optimize": {
+      "post": {
+        "tags": ["resume"],
+        "summary": "简历优化",
+        "description": "上传简历图片，AI 解析简历内容后进行智能优化，返回原始解析结果、优化后的简历、改进建议、技能分析以及综合评分。",
+        "operationId": "optimizeResume",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["resume"],
+                "properties": {
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "简历图片文件（jpg / jpeg / png / webp），最大 10MB"
+                  }
+                }
+              }
+            }
           }
-        ],
+        },
         "responses": {
-          "101": {
-            "description": "WebSocket 协议升级成功，后续消息格式见各 Schema"
+          "200": {
+            "description": "简历优化结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FastResponse"
+                },
+                "example": {
+                  "code": 1,
+                  "message": "success",
+                  "data": {
+                    "original_resume": {
+                      "name": "张三",
+                      "phone": "138xxxx1234",
+                      "email": "zhangsan@example.com",
+                      "target_role": "Java开发工程师",
+                      "years_experience": 3,
+                      "skills": ["Java", "Spring Boot", "MySQL"],
+                      "work_experience": [
+                        {
+                          "company": "某科技有限公司",
+                          "position": "Java开发工程师",
+                          "start_date": "2023-03",
+                          "end_date": "至今",
+                          "description": "负责后端服务开发与维护"
+                        }
+                      ],
+                      "projects": [
+                        {
+                          "name": "电商平台",
+                          "role": "后端开发",
+                          "description": "使用 Spring Boot 构建微服务",
+                          "tech_stack": ["Java", "Spring Boot", "Redis"]
+                        }
+                      ],
+                      "education": [
+                        {
+                          "school": "某大学",
+                          "degree": "本科",
+                          "major": "计算机科学与技术",
+                          "graduation_year": "2022"
+                        }
+                      ],
+                      "summary": "3年Java后端开发经验"
+                    },
+                    "optimized_resume": {
+                      "name": "张三",
+                      "phone": "138xxxx1234",
+                      "email": "zhangsan@example.com",
+                      "target_role": "高级Java开发工程师",
+                      "years_experience": 3,
+                      "skills": ["Java", "Spring Boot", "Spring Cloud", "MySQL", "Redis", "Docker"],
+                      "work_experience": [
+                        {
+                          "company": "某科技有限公司",
+                          "position": "Java开发工程师",
+                          "start_date": "2023-03",
+                          "end_date": "至今",
+                          "description": "负责核心业务后端服务的设计、开发与优化，日均处理请求量达百万级"
+                        }
+                      ],
+                      "projects": [
+                        {
+                          "name": "电商平台",
+                          "role": "核心后端开发",
+                          "description": "基于 Spring Boot + Spring Cloud 构建分布式微服务架构，使用 Redis 缓存优化查询性能，系统响应时间降低 40%",
+                          "tech_stack": ["Java", "Spring Boot", "Spring Cloud", "Redis", "MySQL", "Docker"]
+                        }
+                      ],
+                      "education": [
+                        {
+                          "school": "某大学",
+                          "degree": "本科",
+                          "major": "计算机科学与技术",
+                          "graduation_year": "2022"
+                        }
+                      ],
+                      "summary": "3年Java后端开发经验，擅长高并发系统设计与微服务架构，具备扎实的计算机基础"
+                    },
+                    "improvements": [
+                      {
+                        "section": "skills",
+                        "title": "技能列表优化",
+                        "original": "Java, Spring Boot, MySQL",
+                        "suggested": "Java, Spring Boot, Spring Cloud, MySQL, Redis, Docker",
+                        "reason": "补充与目标岗位匹配的关键技能词"
+                      },
+                      {
+                        "section": "work_experience",
+                        "title": "工作经验量化",
+                        "original": "负责后端服务开发与维护",
+                        "suggested": "负责核心业务后端服务的设计、开发与优化，日均处理请求量达百万级",
+                        "reason": "增加量化数据使描述更具说服力"
+                      }
+                    ],
+                    "skills_analysis": {
+                      "strengths": ["Java", "Spring Boot", "MySQL"],
+                      "missing_keywords": ["微服务", "分布式", "高并发", "Docker"],
+                      "suggested_additions": ["Spring Cloud", "Redis Cluster", "Docker", "Kubernetes"]
+                    },
+                    "overall_assessment": "简历基础较好，建议补充量化成果和关键技术关键词以提升竞争力。",
+                    "score": 78
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-python/resume/job-search": {
+      "post": {
+        "tags": ["resume"],
+        "summary": "岗位搜索",
+        "description": "上传简历图片，AI 解析后根据目标岗位、技能、经验等信息，在主流招聘平台搜索匹配的岗位。搜索平台包括 BOSS直聘、牛客网、猎聘、拉勾等。",
+        "operationId": "searchJob",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["resume"],
+                "properties": {
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "简历图片文件（jpg / jpeg / png / webp），最大 10MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "岗位搜索结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FastResponse"
+                },
+                "example": {
+                  "code": 1,
+                  "message": "success",
+                  "data": {
+                    "resume_info": {
+                      "name": "张三",
+                      "target_role": "Java开发工程师",
+                      "years_experience": 3,
+                      "skills": ["Java", "Spring Boot", "MySQL"]
+                    },
+                    "jobs": [
+                      {
+                        "title": "高级Java开发工程师",
+                        "company": "某互联网公司",
+                        "location": "北京",
+                        "salary": "20k-35k",
+                        "requirements": ["3年以上Java开发经验", "熟悉Spring全家桶", "有微服务项目经验"],
+                        "description": "负责核心业务系统设计与开发",
+                        "source": "BOSS直聘",
+                        "url": "https://www.zhipin.com/job_detail/xxx.html",
+                        "match_score": 85,
+                        "match_reason": "技能与经验高度匹配，目标岗位一致"
+                      }
+                    ],
+                    "search_summary": "共找到 15 个匹配岗位，其中高匹配度岗位 8 个，建议重点投递。"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -120,145 +318,94 @@
   },
   "components": {
     "schemas": {
-      "HttpResponse": {
+      "FastResponse": {
         "type": "object",
+        "description": "FastAPI 统一响应格式",
         "properties": {
-          "code": { "type": "integer", "description": "1=成功, 0=失败" },
-          "message": { "type": "string" },
+          "code": {
+            "type": "integer",
+            "description": "状态码，1=成功，0=失败"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息提示"
+          },
           "data": {
-            "oneOf": [
-              { "$ref": "#/components/schemas/SessionInfo" },
-              { "type": "null" }
-            ]
+            "description": "响应数据，失败时为 null"
           }
         }
       },
-      "SessionInfo": {
+      "ResumeInfo": {
         "type": "object",
+        "description": "AI 解析后的简历结构化信息",
         "properties": {
-          "session_id": { "type": "string", "description": "会话ID" },
-          "created_at": { "type": "string", "description": "ISO8601 创建时间" }
+          "name": { "type": "string", "nullable": true, "description": "姓名" },
+          "phone": { "type": "string", "nullable": true, "description": "电话" },
+          "email": { "type": "string", "nullable": true, "description": "邮箱" },
+          "target_role": { "type": "string", "nullable": true, "description": "目标岗位" },
+          "years_experience": { "type": "number", "nullable": true, "description": "工作年限" },
+          "skills": { "type": "array", "items": { "type": "string" }, "description": "技能列表" },
+          "work_experience": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkExperience" },
+            "description": "工作经历"
+          },
+          "projects": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Project" },
+            "description": "项目经历"
+          },
+          "education": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Education" },
+            "description": "教育经历"
+          },
+          "summary": { "type": "string", "nullable": true, "description": "个人总结" }
         }
       },
-      "WsQuestion": {
+      "WorkExperience": {
         "type": "object",
-        "description": "面试题目消息",
         "properties": {
-          "type": { "type": "string", "enum": ["question"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "question_no": { "type": "integer", "description": "题号" },
-              "question": { "type": "string", "description": "题目文本" }
-            }
-          }
-        },
-        "example": { "type": "question", "data": { "question_no": 1, "question": "请介绍一下你的项目经验" } }
+          "company": { "type": "string", "nullable": true, "description": "公司名称" },
+          "position": { "type": "string", "nullable": true, "description": "职位" },
+          "start_date": { "type": "string", "nullable": true, "description": "开始日期" },
+          "end_date": { "type": "string", "nullable": true, "description": "结束日期" },
+          "description": { "type": "string", "nullable": true, "description": "工作描述" }
+        }
       },
-      "WsAnswer": {
+      "Project": {
         "type": "object",
-        "description": "语音识别回答消息",
         "properties": {
-          "type": { "type": "string", "enum": ["answer"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "question_no": { "type": "integer" },
-              "text": { "type": "string", "description": "ASR 识别/键盘输入的回答文本" }
-            }
-          }
-        },
-        "example": { "type": "answer", "data": { "question_no": 1, "text": "我在项目中负责..." } }
+          "name": { "type": "string", "nullable": true, "description": "项目名称" },
+          "role": { "type": "string", "nullable": true, "description": "担任角色" },
+          "description": { "type": "string", "nullable": true, "description": "项目描述" },
+          "tech_stack": { "type": "array", "items": { "type": "string" }, "description": "技术栈" }
+        }
       },
-      "WsScore": {
+      "Education": {
         "type": "object",
-        "description": "单题评分消息",
         "properties": {
-          "type": { "type": "string", "enum": ["score"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "question_no": { "type": "integer" },
-              "scores": {
-                "type": "object",
-                "properties": {
-                  "score_logic": { "type": "integer", "description": "逻辑性 0-100" },
-                  "score_tech": { "type": "integer", "description": "技术正确性 0-100" },
-                  "score_fluency": { "type": "integer", "description": "语言流畅度 0-100" },
-                  "score_coverage": { "type": "integer", "description": "关键词覆盖 0-100" },
-                  "score_confidence": { "type": "integer", "description": "自信表现 0-100" }
-                }
-              },
-              "pros": { "type": "array", "items": { "type": "string" }, "description": "优点" },
-              "cons": { "type": "array", "items": { "type": "string" }, "description": "不足" }
-            }
-          }
-        },
-        "example": { "type": "score", "data": { "question_no": 1, "scores": { "score_logic": 85, "score_tech": 80, "score_fluency": 90, "score_coverage": 75, "score_confidence": 88 }, "pros": ["逻辑清晰"], "cons": ["细节不足"] } }
+          "school": { "type": "string", "nullable": true, "description": "学校" },
+          "degree": { "type": "string", "nullable": true, "description": "学历" },
+          "major": { "type": "string", "nullable": true, "description": "专业" },
+          "graduation_year": { "type": "string", "nullable": true, "description": "毕业年份" }
+        }
       },
-      "WsEmotion": {
+      "JobEntry": {
         "type": "object",
-        "description": "实时表情情绪分析消息（每3秒推送）",
+        "description": "搜索到的岗位信息",
         "properties": {
-          "type": { "type": "string", "enum": ["emotion"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "emotion": { "type": "string", "description": "情绪标签" },
-              "confidence": { "type": "number", "description": "置信度 0-1" },
-              "nervousness_level": { "type": "number", "description": "紧张度 0-1" },
-              "confidence_level": { "type": "number", "description": "自信度 0-1" },
-              "engagement_level": { "type": "number", "description": "参与度 0-1" }
-            }
-          }
-        },
-        "example": { "type": "emotion", "data": { "emotion": "专注", "confidence": 0.85, "nervousness_level": 0.2, "confidence_level": 0.7, "engagement_level": 0.8 } }
-      },
-      "WsReport": {
-        "type": "object",
-        "description": "最终面试报告消息",
-        "properties": {
-          "type": { "type": "string", "enum": ["report"] },
-          "data": { "type": "object", "description": "完整报告内容，含候选人信息、各题评分、综合平均分、情绪分析等" }
-        },
-        "example": { "type": "report", "data": { "candidate": { "name": "张三", "target_role": "Java开发工程师" }, "overall_avg": 83.6, "summary": "综合评价..." } }
-      },
-      "WsEnd": {
-        "type": "object",
-        "description": "面试结束消息",
-        "properties": {
-          "type": { "type": "string", "enum": ["end"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "message": { "type": "string" }
-            }
-          }
-        },
-        "example": { "type": "end", "data": { "message": "面试结束，感谢您的参与！" } }
-      },
-      "WsError": {
-        "type": "object",
-        "description": "错误消息",
-        "properties": {
-          "type": { "type": "string", "enum": ["error"] },
-          "data": {
-            "type": "object",
-            "properties": {
-              "message": { "type": "string", "description": "错误描述" }
-            }
-          }
-        },
-        "example": { "type": "error", "data": { "message": "会话不存在或已过期，请重新上传简历" } }
-      },
-      "WsHeartbeat": {
-        "type": "object",
-        "description": "心跳消息（30秒无业务数据时发送）",
-        "properties": {
-          "type": { "type": "string", "enum": ["heartbeat"] },
-          "data": { "type": "object" }
-        },
-        "example": { "type": "heartbeat", "data": {} }
+          "title": { "type": "string", "description": "岗位名称" },
+          "company": { "type": "string", "description": "公司名称" },
+          "location": { "type": "string", "description": "工作地点" },
+          "salary": { "type": "string", "nullable": true, "description": "薪资范围" },
+          "requirements": { "type": "array", "items": { "type": "string" }, "description": "任职要求" },
+          "description": { "type": "string", "nullable": true, "description": "岗位描述" },
+          "source": { "type": "string", "description": "来源平台" },
+          "url": { "type": "string", "nullable": true, "description": "岗位链接" },
+          "match_score": { "type": "number", "description": "匹配度评分" },
+          "match_reason": { "type": "string", "description": "匹配原因" }
+        }
       }
     }
   }
