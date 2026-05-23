@@ -1,0 +1,297 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Offer Digital Elf - 简历优化接口",
+    "description": "独立的简历优化功能，上传简历图片，自动解析并给出优化建议",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "本地开发服务器"
+    }
+  ],
+  "paths": {
+    "/api-python/resume/optimize": {
+      "post": {
+        "tags": ["简历优化"],
+        "summary": "上传简历图片并获取优化建议",
+        "description": "上传一份简历图片（支持 jpg/png/webp），系统自动解析简历内容并从 HR/ATS 角度给出专业优化建议，包括逐条修改建议、技能分析和优化后的完整简历。",
+        "operationId": "resumeOptimize",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["resume"],
+                "properties": {
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "简历图片文件，支持 jpg/jpeg/png/webp，最大 10MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功返回优化结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 1,
+                      "description": "1=成功，0=失败"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["original_resume", "optimized_resume", "improvements", "skills_analysis", "overall_assessment", "score"],
+                      "properties": {
+                        "original_resume": {
+                          "$ref": "#/components/schemas/Resume"
+                        },
+                        "optimized_resume": {
+                          "$ref": "#/components/schemas/Resume"
+                        },
+                        "improvements": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Improvement"
+                          }
+                        },
+                        "skills_analysis": {
+                          "$ref": "#/components/schemas/SkillsAnalysis"
+                        },
+                        "overall_assessment": {
+                          "type": "string",
+                          "description": "200字以内的整体评价"
+                        },
+                        "score": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "简历质量综合评分（0-100）"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "code": 1,
+                  "message": "success",
+                  "data": {
+                    "original_resume": {
+                      "name": "张三",
+                      "target_role": "Java开发工程师",
+                      "years_experience": 5,
+                      "skills": ["Java", "Spring Boot", "MySQL", "Redis"],
+                      "summary": "5年Java开发经验，熟悉Spring Boot、MySQL、Redis，参与过电商项目...",
+                      "work_experience": [
+                        {
+                          "company": "某科技有限公司",
+                          "position": "Java开发工程师",
+                          "start_date": "2021-06",
+                          "end_date": "2024-12",
+                          "description": "负责电商平台后端开发，参与订单系统设计..."
+                        }
+                      ],
+                      "projects": [
+                        {
+                          "name": "电商平台",
+                          "role": "后端开发",
+                          "description": "负责订单模块开发，使用Spring Boot + MySQL + Redis",
+                          "tech_stack": ["Java", "Spring Boot", "MySQL", "Redis"]
+                        }
+                      ],
+                      "education": [
+                        {
+                          "school": "某大学",
+                          "degree": "本科",
+                          "major": "计算机科学与技术",
+                          "graduation_year": "2020"
+                        }
+                      ]
+                    },
+                    "optimized_resume": {
+                      "name": "张三",
+                      "target_role": "Java开发工程师",
+                      "years_experience": 5,
+                      "skills": ["Java（JVM调优/多线程）", "Spring Boot（微服务/分布式）", "MySQL（分库分表/SQL优化）", "Redis（缓存/分布式锁）", "RocketMQ", "Docker", "Linux"],
+                      "summary": "5年Java开发经验，主导过日活50W+电商平台后端架构设计，精通Spring Boot微服务、MySQL分库分表、Redis高可用方案，有RocketMQ消息队列落地经验，主导0到1搭建全链路监控（SkyWalking+Prometheus），RT降低62%、P99<200ms...",
+                      "work_experience": [
+                        {
+                          "company": "某科技有限公司",
+                          "position": "Java开发工程师（核心系统）",
+                          "start_date": "2021-06",
+                          "end_date": "2024-12",
+                          "description": "主导电商核心交易链路后端架构演进，日订单量50W+。设计Saga分布式事务方案解决跨服务数据一致性，错误率降低99.7%。优化JVM和SQL后系统吞吐提升62%，日常处理线上问题20+..."
+                        }
+                      ],
+                      "projects": [
+                        {
+                          "name": "电商平台",
+                          "role": "后端Owner",
+                          "description": "从0到1搭建电商核心交易链路，DAU 52W，QPS 3800+。设计订单状态机引擎支持12种订单流转，5分钟内完成分布式事务方案选型和落地，最终一致性成功率85%。利用Redis缓存+消息队列削峰，QPS提升1.4倍，失败率降至0.003%...",
+                          "tech_stack": ["Java", "Spring Boot", "MySQL", "Redis", "RocketMQ"]
+                        }
+                      ],
+                      "education": [
+                        {
+                          "school": "某大学",
+                          "degree": "本科",
+                          "major": "计算机科学与技术",
+                          "graduation_year": "2020"
+                        }
+                      ]
+                    },
+                    "improvements": [
+                      {
+                        "section": "summary",
+                        "title": "Summary过于笼统缺乏量化成果",
+                        "original": "5年Java开发经验，熟悉Spring Boot、MySQL、Redis，参与过电商项目...",
+                        "suggested": "5年Java开发经验，主导过日活50W+电商平台后端架构设计，精通Spring Boot微服务、MySQL分库分表...",
+                        "reason": "原描述缺少量化指标和核心技术栈细节，无法体现候选人真实水平"
+                      }
+                    ],
+                    "skills_analysis": {
+                      "strengths": ["Java", "Spring Boot", "MySQL", "Redis"],
+                      "missing_keywords": ["RocketMQ", "Docker", "SkyWalking", "Prometheus", "JVM调优", "分库分表", "分布式锁/事务", "Linux运维"],
+                      "suggested_additions": ["RocketMQ", "Docker", "SkyWalking", "Prometheus", "JVM调优", "分库分表", "分布式事务"]
+                    },
+                    "overall_assessment": "简历整体结构完整但内容质量有待提升。Summary过于笼统，缺乏量化成果和核心技术亮点；工作经历和项目经历采用'负责/参与'等弱动词，未遵循STAR法则；技能列表过于简单，缺少微服务生态、监控、容器化等关键技能...",
+                    "score": 62
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误（文件类型不支持或文件过大）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 0 },
+                    "message": { "type": "string", "example": "不支持的文件类型: .pdf，仅支持 jpg/png/webp" },
+                    "data": { "type": "null" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Resume": {
+        "type": "object",
+        "required": ["name", "target_role", "years_experience", "skills", "summary", "work_experience", "projects", "education"],
+        "properties": {
+          "name": { "type": "string", "description": "姓名" },
+          "target_role": { "type": "string", "description": "目标岗位" },
+          "years_experience": { "type": "number", "nullable": true, "description": "工作年限" },
+          "skills": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "技能列表"
+          },
+          "summary": { "type": "string", "description": "个人总结" },
+          "work_experience": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["company", "position", "start_date", "end_date", "description"],
+              "properties": {
+                "company": { "type": "string", "description": "公司名称" },
+                "position": { "type": "string", "description": "职位" },
+                "start_date": { "type": "string", "description": "开始日期" },
+                "end_date": { "type": "string", "description": "结束日期" },
+                "description": { "type": "string", "description": "工作描述" }
+              }
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "role", "description", "tech_stack"],
+              "properties": {
+                "name": { "type": "string", "description": "项目名称" },
+                "role": { "type": "string", "description": "项目角色" },
+                "description": { "type": "string", "description": "项目描述" },
+                "tech_stack": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "技术栈"
+                }
+              }
+            }
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["school", "degree", "major", "graduation_year"],
+              "properties": {
+                "school": { "type": "string", "description": "学校" },
+                "degree": { "type": "string", "description": "学历" },
+                "major": { "type": "string", "description": "专业" },
+                "graduation_year": { "type": "string", "description": "毕业年份" }
+              }
+            }
+          }
+        }
+      },
+      "Improvement": {
+        "type": "object",
+        "required": ["section", "title", "original", "suggested", "reason"],
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": ["summary", "skills", "work_experience", "projects", "education", "overall"],
+            "description": "所属简历模块"
+          },
+          "title": { "type": "string", "description": "问题一句话概述" },
+          "original": { "type": "string", "description": "原文" },
+          "suggested": { "type": "string", "description": "建议修改为" },
+          "reason": { "type": "string", "description": "修改理由" }
+        }
+      },
+      "SkillsAnalysis": {
+        "type": "object",
+        "required": ["strengths", "missing_keywords", "suggested_additions"],
+        "properties": {
+          "strengths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "简历中已有的亮点技能"
+          },
+          "missing_keywords": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "针对目标岗位缺失的关键词"
+          },
+          "suggested_additions": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "建议补充的技能"
+          }
+        }
+      }
+    }
+  }
+}

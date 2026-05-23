@@ -12,6 +12,7 @@ from .services.session_manager import SessionManager, UPLOADS_DIR
 from .graph.graph import run_interview
 from .agents.resume_parse_agent import ResumeParseAgent
 from .agents.resume_optimize_agent import ResumeOptimizeAgent
+from .agents.job_search_agent import JobSearchAgent
 
 app = FastAPI(title="Offer Digital Elf - AI面试系统")
 
@@ -198,6 +199,84 @@ async def resume_optimize(resume: UploadFile = File(...)):
             "message": "success",
             "data": {
                 "original_resume": resume_info,
+                **result
+            }
+        }
+    finally:
+        shutil.rmtree(upload_dir, ignore_errors=True)
+
+
+@app.post("/api-python/resume/job-search")
+async def resume_job_search(resume: UploadFile = File(...)):
+    ext = os.path.splitext(resume.filename or "")[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return {
+            "code": 0,
+            "message": f"不支持的文件类型: {ext}，仅支持 jpg/png/webp",
+            "data": None
+        }
+
+    content = await resume.read()
+    if len(content) > MAX_FILE_SIZE:
+        return {
+            "code": 0,
+            "message": "文件大小超过 10MB 限制",
+            "data": None
+        }
+
+    upload_dir = UPLOADS_DIR / "job_search" / str(uuid.uuid4())
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    image_path = str(upload_dir / f"resume{ext}")
+    with open(image_path, "wb") as f:
+        f.write(content)
+
+    try:
+        resume_agent = ResumeParseAgent()
+        resume_json = resume_agent.invoke_with_image("图片为待提取的简历", image_path)
+        resume_info = json.loads(resume_json)
+
+        target_role = resume_info.get("target_role") or ""
+        skills = resume_info.get("skills", [])
+        projects = resume_info.get("projects", [])
+        work_exp = resume_info.get("work_experience", [])
+        years_exp = resume_info.get("years_experience", "")
+        location = resume_info.get("location", "")
+
+        search_query_parts = []
+        if target_role:
+            search_query_parts.append(f"目标岗位: {target_role}")
+        if years_exp:
+            search_query_parts.append(f"工作年限: {years_exp}年")
+        if location:
+            search_query_parts.append(f"期望城市: {location}")
+        if skills:
+            search_query_parts.append(f"技能: {', '.join(skills)}")
+        if work_exp:
+            exp_strs = [f"{e.get('company', '')} {e.get('position', '')}" for e in work_exp]
+            search_query_parts.append(f"工作经历: {'; '.join(exp_strs)}")
+        if projects:
+            proj_strs = []
+            for p in projects:
+                name = p.get("name", "")
+                desc = p.get("description", "")
+                tech = ", ".join(p.get("tech_stack", []))
+                proj_strs.append(f"{name}({desc}) 技术栈: {tech}")
+            search_query_parts.append(f"项目经验: {'; '.join(proj_strs)}")
+
+        search_query = "\n".join(search_query_parts)
+
+        job_agent = JobSearchAgent(enable_search=True)
+        result = job_agent.invoke(
+            f"请在BOSS直聘(zhipin.com)、牛客网(nowcoder.com)、猎聘(liepin.com)、拉勾(lagou.com)等招聘网站上，"
+            f"搜索与以下候选人信息匹配的招聘岗位：\n\n{search_query}"
+        )
+        result = json.loads(result)
+
+        return {
+            "code": 1,
+            "message": "success",
+            "data": {
+                "resume_info": resume_info,
                 **result
             }
         }

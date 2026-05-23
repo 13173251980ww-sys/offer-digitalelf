@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/src/formats/question_generate_format.py', encoding='utf-8'\\).read\\(\\)\\); print\\('question_generate_format.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/src/formats/resume_parse_format.py', encoding='utf-8'\\).read\\(\\)\\); print\\('resume_parse_format.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/src/graph/graph.py', encoding='utf-8'\\).read\\(\\)\\); print\\('graph.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/src/utils/config.py', encoding='utf-8'\\).read\\(\\)\\); print\\('config.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/tests/append_test_report.py', encoding='utf-8'\\).read\\(\\)\\); print\\('append_test_report.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/tests/run_test_report.py', encoding='utf-8'\\).read\\(\\)\\); print\\('run_test_report.py: OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('e:/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-backend-fast/tests/test_all.py', encoding='utf-8'\\).read\\(\\)\\); print\\('test_all.py: OK'\\)\")",
+      "Read(//e/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/src/services/websocket/**)",
+      "Read(//e/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/src/services/http/**)",
+      "Read(//e/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/src/views/interview/**)"
+    ]
+  }
+}

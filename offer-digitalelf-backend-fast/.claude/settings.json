@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//e/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/src/router/**)",
+      "Read(//e/山东省软件设计大赛/offer-digitalelf/offer-digitalelf-frontend-vue/src/views/main-menu/**)"
+    ]
+  }
+}

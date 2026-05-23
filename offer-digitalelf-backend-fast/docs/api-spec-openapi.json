@@ -1,0 +1,265 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Offer Digital Elf - AI面试系统",
+    "description": "## 业务流程\n1. POST /api-python/interview/start 上传简历图片 → 获得 session_id\n2. WebSocket /api-python/ws/interview/{session_id} 建立长连接 → 接收面试进度推送\n\n## 通用响应\n- code=1 成功, code=0 失败",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://localhost:5000", "description": "本地开发" }
+  ],
+  "tags": [
+    { "name": "REST接口", "description": "HTTP REST API" },
+    { "name": "WebSocket通信", "description": "ws://localhost:5000/api-python/ws/interview/{session_id} — 服务端单向推送" }
+  ],
+  "paths": {
+    "/api-python/": {
+      "get": {
+        "tags": ["REST接口"],
+        "summary": "健康检查",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "example": { "message": "Offer Digital Elf AI Interview System" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-python/interview/start": {
+      "post": {
+        "tags": ["REST接口"],
+        "summary": "上传简历图片，创建面试会话",
+        "description": "上传简历图片（jpg/png/webp，≤10MB），返回 session_id 用于后续 WebSocket 连接。\n\n返回的 session_id 填入 WebSocket URL：`ws://localhost:5000/api-python/ws/interview/{session_id}`",
+        "operationId": "interviewStart",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["resume"],
+                "properties": {
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "简历图片文件（jpg/jpeg/png/webp，≤10MB）"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "业务响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpResponse"
+                },
+                "examples": {
+                  "success": {
+                    "value": {
+                      "code": 1,
+                      "message": "success",
+                      "data": {
+                        "session_id": "a1b2c3d4e5f6a7b8",
+                        "created_at": "2026-05-21T18:30:00+08:00"
+                      }
+                    }
+                  },
+                  "invalidType": {
+                    "value": {
+                      "code": 0,
+                      "message": "不支持的文件类型: .pdf，仅支持 jpg/png/webp",
+                      "data": null
+                    }
+                  },
+                  "tooLarge": {
+                    "value": {
+                      "code": 0,
+                      "message": "文件大小超过 10MB 限制",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-python/ws/interview/{session_id}": {
+      "description": "## 面试实时通信 WebSocket\n\n连接地址：`ws://localhost:5000/api-python/ws/interview/{session_id}`\n\n**数据方向：服务端 → 客户端（单向推送）**\n\n所有输入（语音回答、摄像头表情）均由服务端本地设备直接采集，不经过前端。前端仅作展示。\n\n### 服务端推送消息类型（共8种）\n\n| 消息type | 说明 | 参考Schema |\n|----------|------|------------|\n| question | 面试题目（TTS同步播报） | WsQuestion |\n| answer | 麦克风采集+ASR识别后的回答文本 | WsAnswer |\n| score | 五维度评分+优缺点 | WsScore |\n| emotion | 实时表情分析（每3秒） | WsEmotion |\n| report | 最终面试报告 | WsReport |\n| end | 面试结束通知 | WsEnd |\n| error | 异常信息 | WsError |\n| heartbeat | 心跳保活（30秒间隔） | WsHeartbeat |\n\n### 重连机制\n- 客户端断开后，服务端保留会话 5 分钟\n- 5 分钟内同一 session_id 重连即可恢复\n- 前端重连策略：指数退避 1s→2s→4s→8s→16s，最多 5 次",
+      "get": {
+        "tags": ["WebSocket通信"],
+        "summary": "面试实时通信 WebSocket",
+        "description": "WebSocket 长连接，服务端单向推送面试进度到前端展示。请在 Apifox 中手动创建 WebSocket 接口，URL 为 ws://localhost:5000/api-python/ws/interview/{session_id}",
+        "operationId": "interviewWebSocket",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "面试会话 ID（从 POST /api-python/interview/start 返回）"
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "WebSocket 协议升级成功，后续消息格式见各 Schema"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HttpResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "description": "1=成功, 0=失败" },
+          "message": { "type": "string" },
+          "data": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/SessionInfo" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "SessionInfo": {
+        "type": "object",
+        "properties": {
+          "session_id": { "type": "string", "description": "会话ID" },
+          "created_at": { "type": "string", "description": "ISO8601 创建时间" }
+        }
+      },
+      "WsQuestion": {
+        "type": "object",
+        "description": "面试题目消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["question"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "question_no": { "type": "integer", "description": "题号" },
+              "question": { "type": "string", "description": "题目文本" }
+            }
+          }
+        },
+        "example": { "type": "question", "data": { "question_no": 1, "question": "请介绍一下你的项目经验" } }
+      },
+      "WsAnswer": {
+        "type": "object",
+        "description": "语音识别回答消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["answer"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "question_no": { "type": "integer" },
+              "text": { "type": "string", "description": "ASR 识别/键盘输入的回答文本" }
+            }
+          }
+        },
+        "example": { "type": "answer", "data": { "question_no": 1, "text": "我在项目中负责..." } }
+      },
+      "WsScore": {
+        "type": "object",
+        "description": "单题评分消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["score"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "question_no": { "type": "integer" },
+              "scores": {
+                "type": "object",
+                "properties": {
+                  "score_logic": { "type": "integer", "description": "逻辑性 0-100" },
+                  "score_tech": { "type": "integer", "description": "技术正确性 0-100" },
+                  "score_fluency": { "type": "integer", "description": "语言流畅度 0-100" },
+                  "score_coverage": { "type": "integer", "description": "关键词覆盖 0-100" },
+                  "score_confidence": { "type": "integer", "description": "自信表现 0-100" }
+                }
+              },
+              "pros": { "type": "array", "items": { "type": "string" }, "description": "优点" },
+              "cons": { "type": "array", "items": { "type": "string" }, "description": "不足" }
+            }
+          }
+        },
+        "example": { "type": "score", "data": { "question_no": 1, "scores": { "score_logic": 85, "score_tech": 80, "score_fluency": 90, "score_coverage": 75, "score_confidence": 88 }, "pros": ["逻辑清晰"], "cons": ["细节不足"] } }
+      },
+      "WsEmotion": {
+        "type": "object",
+        "description": "实时表情情绪分析消息（每3秒推送）",
+        "properties": {
+          "type": { "type": "string", "enum": ["emotion"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "emotion": { "type": "string", "description": "情绪标签" },
+              "confidence": { "type": "number", "description": "置信度 0-1" },
+              "nervousness_level": { "type": "number", "description": "紧张度 0-1" },
+              "confidence_level": { "type": "number", "description": "自信度 0-1" },
+              "engagement_level": { "type": "number", "description": "参与度 0-1" }
+            }
+          }
+        },
+        "example": { "type": "emotion", "data": { "emotion": "专注", "confidence": 0.85, "nervousness_level": 0.2, "confidence_level": 0.7, "engagement_level": 0.8 } }
+      },
+      "WsReport": {
+        "type": "object",
+        "description": "最终面试报告消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["report"] },
+          "data": { "type": "object", "description": "完整报告内容，含候选人信息、各题评分、综合平均分、情绪分析等" }
+        },
+        "example": { "type": "report", "data": { "candidate": { "name": "张三", "target_role": "Java开发工程师" }, "overall_avg": 83.6, "summary": "综合评价..." } }
+      },
+      "WsEnd": {
+        "type": "object",
+        "description": "面试结束消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["end"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "message": { "type": "string" }
+            }
+          }
+        },
+        "example": { "type": "end", "data": { "message": "面试结束，感谢您的参与！" } }
+      },
+      "WsError": {
+        "type": "object",
+        "description": "错误消息",
+        "properties": {
+          "type": { "type": "string", "enum": ["error"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "message": { "type": "string", "description": "错误描述" }
+            }
+          }
+        },
+        "example": { "type": "error", "data": { "message": "会话不存在或已过期，请重新上传简历" } }
+      },
+      "WsHeartbeat": {
+        "type": "object",
+        "description": "心跳消息（30秒无业务数据时发送）",
+        "properties": {
+          "type": { "type": "string", "enum": ["heartbeat"] },
+          "data": { "type": "object" }
+        },
+        "example": { "type": "heartbeat", "data": {} }
+      }
+    }
+  }
+}

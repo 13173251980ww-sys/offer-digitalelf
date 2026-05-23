@@ -1,0 +1,66 @@
+{
+  "name": "陈树硕",
+  "phone": "13812345678",
+  "email": "chenshushuo@example.com",
+  "target_role": "前端开发工程师",
+  "years_experience": 2,
+  "skills": [
+    "Vue.js",
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "CSS",
+    "Node.js",
+    "TailwindCSS",
+    "Vite",
+    "Webpack",
+    "Pinia",
+    "ECharts",
+    "Git"
+  ],
+  "work_experience": [
+    {
+      "company": "杭州数字精灵科技有限公司",
+      "position": "前端开发工程师",
+      "start_date": "2024-07",
+      "end_date": "至今",
+      "description": "负责公司核心产品后台管理系统的前端开发，使用 Vue3 + TypeScript + Element Plus 技术栈。独立完成权限管理模块、动态表单引擎和图表数据看板的开发与维护。参与组件库建设，封装通用业务组件 20+，推动团队代码规范和 Code Review 流程。"
+    },
+    {
+      "company": "上海极光网络科技有限公司",
+      "position": "前端开发实习生",
+      "start_date": "2023-09",
+      "end_date": "2024-06",
+      "description": "参与公司官网和移动端 H5 页面的开发，使用 React + TypeScript。负责活动页面的开发和性能优化，学习并使用 Vite 构建工具提升开发效率。协助完成前端监控 SDK 的开发和接入。"
+    }
+  ],
+  "projects": [
+    {
+      "name": "后台管理系统重构",
+      "role": "核心开发",
+      "description": "将原有 jQuery 项目重构为 Vue3 + TypeScript 架构，采用 Pinia 做状态管理，使用 Vite 构建。实现了基于 RBAC 的权限管理系统，包括菜单权限、按钮权限和数据权限三级控制。开发了可视化动态表单设计器，支持拖拽配置表单字段和校验规则，减少 60% 的表单开发工作量。",
+      "tech_stack": ["Vue3", "TypeScript", "Pinia", "Element Plus", "Vite", "ECharts"]
+    },
+    {
+      "name": "前端组件库建设",
+      "role": "负责人",
+      "description": "基于 Element Plus 二次封装，开发了适配公司业务场景的通用组件库。包括高级搜索面板、数据表格、文件上传、富文本编辑器等 20+ 组件。使用 Storybook 编写组件文档和交互示例，通过 Changesets 管理版本发布。",
+      "tech_stack": ["Vue3", "TypeScript", "Storybook", "Changesets", "Vite"]
+    },
+    {
+      "name": "前端监控系统",
+      "role": "参与开发",
+      "description": "开发前端错误监控和性能监控 SDK，捕获 JS 异常、资源加载错误、接口异常和页面性能指标。SDK 采用插件化架构设计，支持自定义上报策略和数据压缩。接入 Sentry 做错误聚合和告警通知。",
+      "tech_stack": ["TypeScript", "Rollup", "Sentry", "Performance API"]
+    }
+  ],
+  "education": [
+    {
+      "school": "浙江工业大学",
+      "degree": "本科",
+      "major": "软件工程",
+      "graduation_year": "2024"
+    }
+  ],
+  "summary": "2 年前端开发经验，熟练掌握 Vue3 和 React 两大主流框架，具备 TypeScript 工程化实践经验。独立负责过后台管理系统重构项目，对前端工程化、组件化有深入理解。热爱技术分享，持续关注前端新技术动态，具备良好的学习能力和团队协作精神。"
+}

@@ -12,6 +12,7 @@ aliyun:
   asr_sample_rate: 16000
   asr_silence_duration_ms: 800
   resume_optimize_model: qwen-plus
+  job_search_model: qwen-plus
 
 
 

@@ -1,0 +1,22 @@
+[
+  {
+    "testTime": "2026/05/13 13:35:39",
+    "success": true,
+    "summary": {
+      "numTotalTestSuites": 1,
+      "numPassedTestSuites": 1,
+      "numFailedTestSuites": 0,
+      "numTotalTests": 1,
+      "numPassedTests": 1,
+      "numFailedTests": 0
+    },
+    "cases": [
+      {
+        "file": "tests/test_all.py",
+        "title": "test_dashscope_api_key_exists",
+        "status": "passed",
+        "duration": "0.73ms"
+      }
+    ]
+  }
+]
