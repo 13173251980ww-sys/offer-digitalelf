@@ -9,7 +9,9 @@ _client: pymongo.MongoClient | None = None
 def _get_collection() -> Collection:
     global _client
     if _client is None:
-        uri = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+        uri = os.getenv("MONGO_URI")
+        if not uri:
+            raise RuntimeError("MONGO_URI is required")
         _client = pymongo.MongoClient(uri, serverSelectionTimeoutMS=5000)
         _client.admin.command("ping")
     return _client["offer_digital_elf"]["interviews"]
