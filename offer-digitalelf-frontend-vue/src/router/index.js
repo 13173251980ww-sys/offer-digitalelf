@@ -13,11 +13,13 @@ routes(路由)是指router(路由器)从一个接口收到数据，根据数据�
   */
 
 import { createRouter, createWebHashHistory } from "vue-router";
-import StartPage from "@/views/start/StartPage.vue";
-import MainMenuPage from "@/views/main-menu/MainMenuPage.vue";
-import Interview from "@/views/interview/Interview.vue";
-import InterviewSummary from "@/views/interview-summary/interview-summary.vue";
-import IntelligentPlanning from "@/views/intelligent-planning/intelligent-planning.vue";
+import { isRouteLoading, shouldShowLoading } from "@/components/common/loadingState.js";
+
+const StartPage = () => import("@/views/start/StartPage.vue");
+const MainMenuPage = () => import("@/views/main-menu/MainMenuPage.vue");
+const Interview = () => import("@/views/interview/Interview.vue");
+const InterviewSummary = () => import("@/views/interview-summary/interview-summary.vue");
+const IntelligentPlanning = () => import("@/views/intelligent-planning/intelligent-planning.vue");
 
 const routes = [
   {
@@ -61,4 +63,15 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: routes,
 });
+
+router.beforeEach((to, from) => {
+  if (shouldShowLoading(from.path, to.path)) {
+    isRouteLoading.value = true
+  }
+})
+
+router.afterEach(() => {
+  isRouteLoading.value = false
+})
+
 export default router;

@@ -47,7 +47,7 @@
 
 /*颜色样式*/
 :root {
-  --bg-primary: var(--color-secondary-80);
+  --bg-primary: #000000;
   --bg-secondary: #070707;
   --bg-tertiary: #292b2c;
   --s-primary: #565858;

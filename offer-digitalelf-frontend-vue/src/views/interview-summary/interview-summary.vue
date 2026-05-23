@@ -6,9 +6,7 @@
     <div class="content">
 
       <!-- 加载中 -->
-      <div v-if="loading" class="state-box">
-        <div class="state-text">加载中...</div>
-      </div>
+      <LoadingOverlay v-if="loading" />
 
       <!-- 无 id -->
       <div v-else-if="!sessionId" class="state-box">
@@ -161,6 +159,7 @@ import { useRoute } from 'vue-router'
 import * as echarts from 'echarts'
 import { getSummaryById } from '@/services/api/summaries.js'
 import Logo from '@/components/layout/Logo.vue'
+import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 
 const route = useRoute()
 const sessionId = route.query.id || ''

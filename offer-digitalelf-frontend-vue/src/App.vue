@@ -4,8 +4,12 @@
 
 <template>
   <RouterView />
+  <LoadingOverlay v-if="isRouteLoading" />
 </template>
 
-<script setup></script>
+<script setup>
+import { isRouteLoading } from "@/components/common/loadingState.js"
+import LoadingOverlay from "@/components/common/LoadingOverlay.vue"
+</script>
 
 <style scoped></style>
