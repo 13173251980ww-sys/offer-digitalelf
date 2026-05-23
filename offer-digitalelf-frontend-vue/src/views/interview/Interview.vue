@@ -129,6 +129,7 @@ import Live2DCanvas from '@/components/live2d/Live2DCanvas.vue'
 import Upload from '@/views/interview/components/Upload.vue'
 import wsClient from '@/services/websocket/websocket'
 import { pythonHttp } from '@/services/http/http'
+import { LipSyncBridge } from '@/live2d/runtime/lipsyncbridge'
 import Logo from "@/components/layout/Logo.vue";
 
 const fileInputRef = ref(null)
@@ -205,6 +206,12 @@ function connectWs(sid) {
     scrollQaBottom()
   })
 
+  wsClient.on('speaking', (data) => {
+    if (data.frames && data.frames.length > 0) {
+      LipSyncBridge.getInstance().speak(data.frames, data.frame_duration_ms || 100)
+    }
+  })
+
   wsClient.on('answer', (data) => {
     qaList.push({ type: 'answer', question_no: data.question_no, text: data.text })
     scrollQaBottom()
@@ -236,6 +243,7 @@ function connectWs(sid) {
 
 onBeforeUnmount(() => {
   wsClient.close()
+  LipSyncBridge.getInstance().stop()
 })
 </script>
 

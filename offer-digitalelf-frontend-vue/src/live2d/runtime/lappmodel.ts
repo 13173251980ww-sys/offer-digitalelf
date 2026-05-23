@@ -47,6 +47,7 @@ import * as LAppDefine from './lappdefine';
 import { LAppPal } from './lapppal';
 import { TextureInfo } from './lapptexturemanager';
 import { LAppWavFileHandler } from './lappwavfilehandler';
+import { LipSyncBridge } from './lipsyncbridge';
 import { CubismMoc } from '@framework/model/cubismmoc';
 import { LAppDelegate } from './lappdelegate';
 import { LAppSubdelegate } from './lappsubdelegate';
@@ -407,9 +408,11 @@ export class LAppModel extends CubismUserModel {
 
       // LipSync Updaterの追加
       if (this._lipSyncIds.length > 0) {
+        // 使用流式音频提供器（由后端 WebSocket 推送音量帧驱动）
+        const provider = LipSyncBridge.getInstance().getStreamingProvider();
         const lipSyncUpdater = new CubismLipSyncUpdater(
           this._lipSyncIds,
-          this._wavFileHandler
+          provider
         );
         this._updateScheduler.addUpdatableList(lipSyncUpdater);
       }

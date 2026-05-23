@@ -7,7 +7,8 @@ from ..agents.question_generate_agent import QuestionGenerateAgent
 from ..agents.score_analyze_agent import ScoreAnalyzeAgent
 from ..agents.final_report_agent import FinalReportAgent
 from ..agents.follow_up_agent import FollowUpAgent
-from ..utils.tts import synthesize_and_play
+from ..utils.tts import synthesize_bytes, compute_volume_frames
+import winsound
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -459,16 +460,35 @@ async def run_interview(session) -> None:
             session.total_questions = len(state.get("interview_questions", []))
             session.current_index = state.get("current_index", 0)
             session.phase = "in_progress"
+
+            question_text = interrupt_data["question"]
+            question_no = interrupt_data["question_no"]
+
+            # 1. 合成 TTS 音频
+            audio_bytes = await loop.run_in_executor(None, synthesize_bytes, question_text)
+
+            # 2. 计算音量帧并通过 WebSocket 发给前端（驱动 Live2D 张嘴）
+            volume_frames = await loop.run_in_executor(None, compute_volume_frames, audio_bytes, 100)
             await session.server_queue.put({
-                "type": "question",
+                "type": "speaking",
                 "data": {
-                    "question_no": interrupt_data["question_no"],
-                    "question": interrupt_data["question"],
+                    "question_no": question_no,
+                    "frames": volume_frames,
+                    "frame_duration_ms": 100,
                 }
             })
 
-            # TTS 播报（在前端已收到 question 文本后开始）
-            await loop.run_in_executor(None, synthesize_and_play, interrupt_data["question"])
+            # 3. 发送问题文本给前端
+            await session.server_queue.put({
+                "type": "question",
+                "data": {
+                    "question_no": question_no,
+                    "question": question_text,
+                }
+            })
+
+            # 4. 服务端本地播放 TTS 音频
+            await loop.run_in_executor(None, winsound.PlaySound, audio_bytes, winsound.SND_MEMORY)
 
             # 服务端本地采集语音回答（麦克风 ASR，失败 fallback 键盘）
             answer = await loop.run_in_executor(None, get_user_answer)

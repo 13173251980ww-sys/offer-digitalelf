@@ -55,6 +55,7 @@ class WSClient {
           case 'end':
           case 'error':
           case 'heartbeat':
+          case 'speaking':
             if (type !== 'heartbeat') {
               console.log('[WS]', type, data)
             }
