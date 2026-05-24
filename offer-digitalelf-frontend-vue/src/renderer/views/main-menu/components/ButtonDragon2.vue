@@ -24,6 +24,10 @@
   </section>
 </template>
 
+<!--
+  ButtonDragon2.vue —— 面试入口按钮（龙形 PNG 组件，新版）
+  hover 切换 Default/Hover 图片，路由至 /interview
+-->
 <script setup>
 import { ref } from "vue";
 

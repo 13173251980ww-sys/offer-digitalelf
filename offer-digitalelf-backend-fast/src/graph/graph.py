@@ -1,3 +1,23 @@
+"""
+LangGraph 面试流程状态机 —— AI 面试系统的核心编排引擎
+
+基于 LangGraph StateGraph (MIT License) 构建的面试流水线，支持：
+  - 条件分支：根据评分结果自动决定追问/下一题/结束
+  - 循环回退：追问后重新进入问答循环
+  - 人工中断 (Interrupt)：每道题回答阶段暂停等待用户输入
+  - 并行取答案：服务端语音识别与前端文本输入竞速，任一通道先返回即采纳
+
+状态机流程：
+  START → 简历解析 → 情绪分析启动 → 问题生成 → 提问 → 等待回答(Interrupt)
+     → 评分分析 → 追问决策 → [追问 → 提问] 或 [下一题 → 提问] 或 [结束 → 最终报告]
+     → 情绪停止 → END
+
+关键依赖：
+  - LangGraph (MIT License) - StateGraph 状态机、Interrupt 人机协作、MemorySaver 状态持久化
+  - LangChain (MIT License) - LLM 调用抽象层
+  - DashScope SDK (Apache 2.0) - 通义千问模型调用
+"""
+
 import asyncio
 import json
 from langgraph.graph import StateGraph, START, END
@@ -8,25 +28,27 @@ from ..agents.score_analyze_agent import ScoreAnalyzeAgent
 from ..agents.final_report_agent import FinalReportAgent
 from ..agents.follow_up_agent import FollowUpAgent
 from ..utils.tts import synthesize_bytes, compute_volume_frames
-import winsound
+import winsound  # Windows 原生音频播放 API
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
 
 class AgentState(TypedDict, total=False):
+    """LangGraph 面试状态定义，贯穿所有节点的共享状态字典"""
     resume_image_path: str
-    resume_info: dict
-    interview_questions: list[dict]
-    current_index: int
-    decision: str
-    interview_log: list[dict]
-    final_report: dict
-    trace: list[str]
-    pending_follow_up: dict | None
-    follow_up_count: int
+    resume_info: dict           # 简历解析结果（结构化 JSON）
+    interview_questions: list[dict]  # 生成的面试题列表
+    current_index: int          # 当前题目索引
+    decision: str               # 路由决策：next / follow_up / end
+    interview_log: list[dict]   # 完整问答记录（含评分）
+    final_report: dict          # 最终面试报告
+    trace: list[str]            # 调试追踪日志
+    pending_follow_up: dict | None  # 待处理的追问信息
+    follow_up_count: int        # 当前题目追问次数（上限 3 次）
 
 
 def resume_parse_node(state: AgentState) -> AgentState:
+    """节点1：简历解析 —— 使用 Qwen3-VL 多模态模型从简历图片中提取结构化信息"""
     resume_parse_agent = ResumeParseAgent()
     image_path = state.get("resume_image_path", "")
     resume_info = resume_parse_agent.invoke_with_image("图片为待提取的简历", image_path)
@@ -37,6 +59,7 @@ def resume_parse_node(state: AgentState) -> AgentState:
 
 
 def emotion_start_node(state: AgentState) -> AgentState:
+    """节点2：启动实时表情分析 —— 开启摄像头采集 + VL 模型面部情绪识别"""
     from ..utils.emotion_analyzer import get_emotion_analyzer
     analyzer = get_emotion_analyzer()
     analyzer.start()
@@ -45,6 +68,7 @@ def emotion_start_node(state: AgentState) -> AgentState:
 
 
 def question_generate_node(state: AgentState) -> AgentState:
+    """节点3：面试题生成 —— 根据简历中的项目经历和技术栈，调用 AI 生成个性化面试题"""
     resume_info = state.get("resume_info", {})
     question_generate_agent = QuestionGenerateAgent(enable_search=True)
 
@@ -79,6 +103,7 @@ def question_generate_node(state: AgentState) -> AgentState:
 
 
 def question_ask_node(state: AgentState) -> AgentState:
+    """节点4：提问 —— 发送当前题目或追问内容，若题库耗尽则标记结束"""
     pending = state.get("pending_follow_up")
 
     if pending:
@@ -101,6 +126,11 @@ def question_ask_node(state: AgentState) -> AgentState:
 
 
 def answer_wait_node(state: AgentState) -> AgentState:
+    """节点5：等待回答 —— LangGraph Interrupt 暂停，等待用户通过语音或文本输入答案。
+
+    这是 LangGraph 人机协作模式的核心：graph 在此节点调用 interrupt() 挂起，
+    外部通过 Command(resume=answer) 恢复执行并将用户答案注入状态机。
+    """
     if state["decision"] == "end":
         return state
 
@@ -147,6 +177,7 @@ def answer_wait_node(state: AgentState) -> AgentState:
 
 
 def score_analyze_node(state: AgentState) -> AgentState:
+    """节点6：评分分析 —— 结合答案内容 + 近30秒面部情绪数据，AI 五维评分（逻辑/技术/流畅度/覆盖度/自信）"""
     if state["decision"] == "end":
         return state
 
@@ -184,6 +215,13 @@ def score_analyze_node(state: AgentState) -> AgentState:
 
 
 def follow_up_node(state: AgentState) -> AgentState:
+    """节点7：追问决策 —— 根据评分结果判断是否需要追问。
+
+    追问保护机制：
+      1. 追问的回复不再追问（避免无限循环）
+      2. 每题最多追问 3 次
+      3. AI 评分结果为 "follow_up" 且存在不足项时才生成追问
+    """
     if state["decision"] == "end":
         return state
 
@@ -239,6 +277,7 @@ def follow_up_node(state: AgentState) -> AgentState:
 
 
 def decision_node(state: AgentState) -> AgentState:
+    """节点8：题号推进 —— 递增 current_index，清除 pending_follow_up，准备下一题"""
     if state["decision"] == "end":
         return state
 
@@ -254,6 +293,11 @@ def decision_node(state: AgentState) -> AgentState:
 
 
 def final_report_node(state: AgentState) -> AgentState:
+    """节点9：最终报告 —— 汇总所有问答记录与情绪数据，生成综合评估报告。
+
+    关键设计：AI 模型生成的 avg_scores 会被程序计算的实际数学平均值覆写，
+    防止 LLM 数值幻觉导致的评分偏差。
+    """
     logs = state["interview_log"]
     resume_info = state["resume_info"]
 
@@ -360,6 +404,7 @@ def final_report_node(state: AgentState) -> AgentState:
 
 
 def emotion_stop_node(state: AgentState) -> AgentState:
+    """节点10：关闭表情分析 —— 停止摄像头采集线程，释放硬件资源"""
     from ..utils.emotion_analyzer import get_emotion_analyzer
     analyzer = get_emotion_analyzer()
     if analyzer.is_running():
@@ -369,6 +414,7 @@ def emotion_stop_node(state: AgentState) -> AgentState:
 
 
 def route_after_follow_up(state: AgentState) -> str:
+    """条件路由：追问后根据 decision 决定下一步 —— 追问(question_ask) / 下一题(decision) / 结束(final_report)"""
     decision = state.get("decision", "")
     if decision == "follow_up":
         return "question_ask"
@@ -378,14 +424,44 @@ def route_after_follow_up(state: AgentState) -> str:
 
 
 def route_after_decision(state: AgentState) -> str:
+    """条件路由：题目推进后判断 —— 结束(final_report) 或继续下一题(question_ask)"""
     return "final_report" if state.get("decision") == "end" else "question_ask"
 
 
 def build_graph():
-    """构建并编译面试状态图，返回 (graph, checkpointer)"""
-    checkpointer = MemorySaver()
+    """构建并编译 LangGraph 面试状态图。
+
+    节点拓扑（10 个节点 + 2 个条件路由）：
+
+      START
+        │
+        ▼
+      [resume_parse] ──→ [emotion_start] ──→ [question_generate]
+                                                      │
+                                                      ▼
+      ┌──── [question_ask] ◄─────── [decision] ◄──────────────┐
+      │         │                          ▲                    │
+      │         ▼                          │ (next)             │
+      │   [answer_wait] ◄─ Interrupt      │                    │
+      │         │                          │                    │
+      │         ▼                          │                    │
+      │   [score_analyze]                  │                    │
+      │         │                          │                    │
+      │         ▼                          │                    │
+      │   [follow_up] ──→ question_ask ────┘                    │
+      │         │                                               │
+      │         └──→ final_report ──→ [emotion_stop] ──→ END   │
+      │                                                          │
+      └──→ final_report ──→ [emotion_stop] ──→ END             │
+
+    Returns:
+        (compiled_graph, MemorySaver): 编译后的状态图及内存检查点存储器
+    """
+    checkpointer = MemorySaver()  # 内存检查点，存储 interrupt 挂起状态
 
     builder = StateGraph(AgentState)
+
+    # 注册所有节点
     builder.add_node("resume_parse", resume_parse_node)
     builder.add_node("emotion_start", emotion_start_node)
     builder.add_node("question_generate", question_generate_node)
@@ -397,6 +473,7 @@ def build_graph():
     builder.add_node("score_analyze", score_analyze_node)
     builder.add_node("follow_up", follow_up_node)
 
+    # 线性流程：简历解析 → 启动情绪分析 → 生成面试题 → 提问
     builder.add_edge(START, "resume_parse")
     builder.add_edge("resume_parse", "emotion_start")
     builder.add_edge("emotion_start", "question_generate")
@@ -421,7 +498,20 @@ def build_graph():
 
 
 async def run_interview(session) -> None:
-    """在后台执行面试 graph，服务端本地采集语音/摄像头，通过 WebSocket 单向推送进度"""
+    """后台执行面试 Graph 的主协程。
+
+    在每个 Interrupt 点的处理流程：
+      1. 发送上一轮的评分结果（如果有新的）
+      2. 合成 TTS 音频 + 计算口型帧 → WebSocket 推送给前端 (Live2D 张嘴)
+      3. 发送问题文本给前端
+      4. 服务端本地播放 TTS 音频 (winsound)
+      5. 并行等待用户答案：语音识别 vs 前端文本输入，任一通道先返回即采纳
+      6. 推送识别的回答给前端展示
+      7. 通过 Command(resume=answer) 恢复 graph 执行
+
+    Args:
+        session: SessionManager 管理的面试会话对象，包含 WebSocket 队列、config 等
+    """
     from ..utils.speech_input import get_user_answer
 
     graph, _ = build_graph()

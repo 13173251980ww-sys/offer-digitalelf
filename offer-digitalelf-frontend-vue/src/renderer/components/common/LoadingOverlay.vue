@@ -16,6 +16,10 @@
   </Teleport>
 </template>
 
+<!--
+  LoadingOverlay.vue —— 全局加载遮罩层
+  路由切换时显示，包含旋转环动画和文字波浪效果
+-->
 <script setup>
 const chars = ['加', '载', '中', '.', '.', '.']
 </script>

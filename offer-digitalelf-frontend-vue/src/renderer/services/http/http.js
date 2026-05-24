@@ -1,6 +1,17 @@
+/**
+ * @file HTTP 客户端封装 —— 基于 Axios 的统一请求服务
+ *
+ * 关键依赖：
+ *   Axios (MIT) —— HTTP 客户端，提供请求/响应拦截器
+ */
 import axios from "axios";
 import Message from "@/components/common/message.js";
 
+/**
+ * 创建 HTTP 客户端实例
+ * @param {string} baseURL - API 基础 URL
+ * @returns {{get, post, put, delete}} 封装了 GET/POST/PUT/DELETE 方法的客户端对象
+ */
 const createHttpClient = (baseURL) => {
   const instance = axios.create({
     baseURL,

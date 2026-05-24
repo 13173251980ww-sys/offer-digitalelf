@@ -4,6 +4,7 @@
   </div>
 </template>
 
+<!-- Logo.vue —— 应用 Logo 图片组件 -->
 <script>
 export default {
   name: 'Logo',

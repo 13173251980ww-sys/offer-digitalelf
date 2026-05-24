@@ -1,19 +1,23 @@
-// 向 MongoDB 插入陈树硕(前端工程师)模拟面试数据，供 Express 接口使用
-// 用法: node tests/seed.js
-
+/**
+ * @file 测试种子数据脚本
+ * @description 向 MongoDB 插入示例用户（前端工程师）的 3 次模拟面试数据，供 Express 接口和前端调试使用
+ * @usage node tests/seed.js
+ * @uses mongoose - MongoDB ODM 数据插入（MIT License）
+ * @uses dotenv - 环境变量加载
+ */
 import mongoose from "mongoose";
 import "dotenv/config";
 import { connectDB } from "../src/db/connection.js";
 import { Interview } from "../src/models/interview.model.js";
 
-// ========== 陈树硕 - 前端开发工程师 - 3次面试模拟数据 ==========
+// ========== 示例用户 - 前端开发工程师 - 3次面试模拟数据 ==========
 
 const mockData = [
   // ========== 第1次面试 (2026-05-10) - 刚起步，各项偏弱 ==========
   {
     session_id: "cs-tree-20260510-a1b2",
     candidate: {
-      name: "陈树硕",
+      name: "张明",
       target_role: "前端开发工程师",
       years_experience: 2,
       skills: ["Vue.js", "React", "TypeScript", "JavaScript", "CSS", "Node.js"],
@@ -129,7 +133,7 @@ const mockData = [
   {
     session_id: "cs-tree-20260515-c3d4",
     candidate: {
-      name: "陈树硕",
+      name: "张明",
       target_role: "前端开发工程师",
       years_experience: 2,
       skills: ["Vue.js", "React", "TypeScript", "JavaScript", "CSS", "Node.js"],
@@ -245,7 +249,7 @@ const mockData = [
   {
     session_id: "cs-tree-20260520-e5f6",
     candidate: {
-      name: "陈树硕",
+      name: "张明",
       target_role: "前端开发工程师",
       years_experience: 2,
       skills: ["Vue.js", "React", "TypeScript", "JavaScript", "CSS", "Node.js"],
@@ -358,6 +362,10 @@ const mockData = [
   },
 ];
 
+/**
+ * 执行种子数据插入流程：
+ * 连接数据库 -> 清空旧数据 -> 插入模拟数据 -> 打印摘要 -> 断开连接
+ */
 async function seed() {
   await connectDB();
   console.log("[seed] connected");
@@ -366,9 +374,9 @@ async function seed() {
   console.log("[seed] cleared existing data");
 
   await Interview.insertMany(mockData);
-  console.log(`[seed] inserted ${mockData.length} mock interviews for 陈树硕`);
+  console.log(`[seed] inserted ${mockData.length} mock interviews for 张明`);
 
-  // 打印摘要
+  // 打印每次面试的日期、评分和情绪摘要
   mockData.forEach((d, i) => {
     console.log(`  第${i + 1}次: ${d.created_at.toISOString().slice(0, 10)} | 综合评分 ${d.overall_avg} | ${d.emotion_analysis.overall_dominant_emotion}`);
   });

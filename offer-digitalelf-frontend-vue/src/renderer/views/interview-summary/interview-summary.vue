@@ -154,9 +154,21 @@
   </div>
 </template>
 
+<!--
+  InterviewSummary.vue —— 面试总结/报告页
+  展示候选人信息、综合评分、ECharts 图表分析、问答记录、情绪分析、综合报告
+  通过 URL query 参数 id 获取面试会话数据
+
+  关键依赖：
+    ECharts (Apache 2.0) —— 数据可视化图表库（柱状图、雷达图）
+    ECharts —— 数据可视化图表库 (Apache 2.0)
+    Vue Router (MIT) —— 路由参数获取
+    Axios (MIT) —— HTTP 数据请求
+-->
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
+// ECharts - 数据可视化图表库 (Apache 2.0)
 import * as echarts from 'echarts'
 import { getSummaryById } from '@/services/api/summaries.js'
 import Logo from '@/components/layout/Logo.vue'

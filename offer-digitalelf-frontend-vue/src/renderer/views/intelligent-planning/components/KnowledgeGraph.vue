@@ -2,8 +2,22 @@
   <div ref="chartRef" class="graph-canvas"></div>
 </template>
 
+<!--
+  KnowledgeGraph.vue —— 知识图谱组件
+  使用 ECharts 力导向图展示 Obsidian 笔记之间的 Wiki 链接关系
+
+  关键依赖：
+    ECharts (Apache 2.0) —— 数据可视化图表库
+
+  Props:
+    graph: { nodes: Array, links: Array } —— 图谱数据
+    visible: Boolean —— 是否可见（用于懒加载和 resize）
+  Emits:
+    select —— 点击节点时触发，传递节点 ID
+-->
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
+// ECharts - 数据可视化图表库 (Apache 2.0)
 import * as echarts from 'echarts'
 
 const props = defineProps({

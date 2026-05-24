@@ -14,6 +14,15 @@
   </button>
 </template>
 
+<!--
+  Upload.vue —— 简历上传按钮
+  圆形图片按钮，点击触发文件选择，disabled 状态下降低透明度
+
+  Props:
+    disabled: Boolean —— 是否禁用
+  Emits:
+    click —— 点击触发文件选择
+-->
 <script setup>
 defineProps({
   disabled: {

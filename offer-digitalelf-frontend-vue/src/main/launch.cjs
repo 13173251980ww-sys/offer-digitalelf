@@ -1,3 +1,10 @@
+/**
+ * @file Electron 启动脚本 —— 用于开发环境启动 Electron 应用
+ *
+ * 关键依赖：
+ *   Electron (MIT) —— 桌面应用框架
+ */
+
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");

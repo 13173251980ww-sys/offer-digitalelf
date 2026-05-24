@@ -72,6 +72,13 @@
   </main>
 </template>
 
+<!--
+  ButtonDragon.vue —— 面试入口按钮（龙形 SVG 组件，旧版）
+  hover 切换 Default/Hover 视觉状态
+
+  Props:
+    label: String —— 按钮标签文字，默认 "面试"
+-->
 <script setup>
 import { ref } from 'vue'
 

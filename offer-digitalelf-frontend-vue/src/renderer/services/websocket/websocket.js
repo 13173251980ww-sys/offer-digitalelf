@@ -1,7 +1,13 @@
-// services/websocket/websocket.js
-// 对齐 API 规范: ws://localhost:5000/api-python/ws/interview/{session_id}
-// 服务端 → 客户端单向推送 7 种消息: question, answer, score, emotion, end, error, heartbeat
-// 重连: 指数退避 1s→2s→4s→8s→16s, 最多 5 次
+/**
+ * @file WebSocket 客户端封装 —— 管理面试实时通信连接
+ *
+ * 关键依赖：
+ *   WebSocket 原生 API
+ *
+ * 对齐 API 规范: ws://localhost:5000/api-python/ws/interview/{session_id}
+ * 服务端 → 客户端单向推送消息: question, answer, score, emotion, end, error, heartbeat, speaking, report
+ * 重连策略: 指数退避 1s -> 2s -> 4s -> 8s -> 16s, 最多 5 次
+ */
 
 const RECONNECT_SCHEDULE = [1000, 2000, 4000, 8000, 16000]
 const MAX_RECONNECT = RECONNECT_SCHEDULE.length

@@ -1,3 +1,11 @@
+/**
+ * @file TypeScript 类型声明 —— 定义虚拟模块、Electron API 的全局类型
+ *
+ * 关键依赖：
+ *   Vite (MIT) —— 虚拟模块声明
+ *   Electron (MIT) —— ElectronAPI 类型定义
+ */
+
 declare module 'virtual:obsidian-vault' {
   interface VaultNote {
     id: string

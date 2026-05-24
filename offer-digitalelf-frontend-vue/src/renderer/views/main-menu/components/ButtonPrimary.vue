@@ -31,6 +31,15 @@
   </button>
 </template>
 
+<!--
+  ButtonPrimary.vue —— 左侧存档列表按钮
+  hover 时切换背景/纹理图片，支持自定义 label 和图片资源
+
+  Props:
+    label: String     —— 按钮上显示的文字
+    defaultBase: String, hoverBase: String       —— 背景图片（默认/悬浮）
+    defaultPattern: String, hoverPattern: String  —— 纹理图片（默认/悬浮）
+-->
 <script setup>
 import { ref } from 'vue'
 import DefaultButton from '@/assets/svgs/button-primary/button.svg'

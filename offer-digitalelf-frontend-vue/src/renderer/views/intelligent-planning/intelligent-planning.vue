@@ -440,6 +440,20 @@
   </div>
 </template>
 
+<!--
+  IntelligentPlanning.vue —— 智能规划页面
+  包含四个功能标签页：
+  1. 岗位搜索  —— 上传简历，AI 匹配岗位
+  2. 简历优化  —— 上传简历，AI 优化建议
+  3. 面试进度  —— 查询候选人面试记录和趋势
+  4. 知识笔记  —— Obsidian 笔记库阅览 + 知识图谱
+
+  关键依赖：
+    Axios (MIT) —— HTTP 请求
+    marked (MIT) —— Markdown 渲染
+    ECharts (Apache 2.0) —— 知识图谱可视化
+    Vue Router (MIT) —— 路由管理
+-->
 <script setup>
 import { ref, computed, nextTick, onMounted } from 'vue'
 import Logo from '@/components/layout/Logo.vue'

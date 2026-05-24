@@ -281,7 +281,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "陈树硕"
+            "example": "张明"
           }
         ],
         "responses": {

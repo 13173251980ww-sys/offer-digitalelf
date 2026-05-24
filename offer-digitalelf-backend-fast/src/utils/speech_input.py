@@ -1,3 +1,16 @@
+"""
+实时语音识别模块 (ASR)
+
+通过 DashScope WebSocket API 进行实时流式语音识别。
+使用服务端 VAD（Voice Activity Detection）自动断句，800ms 静音后自动截断。
+麦克风采集 16kHz 单声道 16bit PCM 音频，实时推流到阿里云 ASR 服务。
+
+关键依赖：
+  - DashScope SDK (Apache 2.0 License) - 阿里云实时语音识别 WebSocket API
+  - PyAudio (MIT License) - 跨平台麦克风音频采集
+  - websocket-client - WebSocket 连接管理
+"""
+
 import base64
 import json
 import os
@@ -5,9 +18,8 @@ import queue
 import threading
 import time
 
-import pyaudio
-import websocket
-
+import pyaudio  # 麦克风音频采集 (MIT License)
+import websocket  # WebSocket 客户端
 from .config import GLOBAL_CONFIG
 
 _aliyun_config = GLOBAL_CONFIG.get("aliyun", {})

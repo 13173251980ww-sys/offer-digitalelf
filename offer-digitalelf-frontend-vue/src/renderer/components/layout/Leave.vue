@@ -1,3 +1,4 @@
+<!-- Leave.vue —— 退出按钮组件，hover 切换 SVG 图形状态 -->
 <template>
   <button class="exit-button" type="button" aria-label="Exit">
     <svg viewBox="0 0 638 406" role="img" aria-hidden="true">

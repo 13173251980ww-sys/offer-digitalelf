@@ -73,6 +73,10 @@
   </main>
 </template>
 
+<!--
+  ButtonPhoenix.vue —— 智能规划入口按钮（凤形 SVG 组件，旧版）
+  hover 切换 Default/Hover 视觉状态
+-->
 <script setup>
 import { ref } from 'vue'
 

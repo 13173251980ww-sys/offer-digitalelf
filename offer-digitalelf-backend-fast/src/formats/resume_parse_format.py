@@ -1,17 +1,26 @@
+"""
+简历解析响应格式 (JSON Schema)
+
+定义 ResumeParseAgent 的结构化输出格式。
+用于从简历图片中提取候选人基本信息、技能、工作经历、项目经验、教育背景等。
+通过 LangChain 的 response_format 绑定强制模型按此 Schema 输出。
+"""
+
+# 简历解析 JSON Schema —— 定义模型必须输出的字段结构
 RESUME_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": [
-        "name",
-        "phone",
-        "email",
-        "target_role",
-        "years_experience",
-        "skills",
-        "work_experience",
-        "projects",
-        "education",
-        "summary",
+        "name",            # 姓名
+        "phone",           # 电话
+        "email",           # 邮箱
+        "target_role",     # 目标岗位
+        "years_experience",# 工作年限
+        "skills",          # 技能列表
+        "work_experience", # 工作经历
+        "projects",        # 项目经验
+        "education",       # 教育背景
+        "summary",         # 个人概要
     ],
     "properties": {
         "name": {"type": ["string", "null"]},
@@ -73,11 +82,12 @@ RESUME_SCHEMA = {
     },
 }
 
+# LangChain response_format 包装 —— 绑定到 ChatTongyi 输出约束
 RESPONSE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "resume_extract",
-        "strict": True,
+        "strict": True,  # strict=True 强制模型严格遵守 Schema
         "schema": RESUME_SCHEMA,
     },
 }

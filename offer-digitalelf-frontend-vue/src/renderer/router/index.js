@@ -1,16 +1,12 @@
-/*
-routes(路由)是指router(路由器)从一个接口收到数据，根据数据的目的地址将数据定向传送到另一个接口的行为和动作。
-而路由器是执行行为和动作的硬件设备，主要用于连接网络，实现不同网络之间的通信和数据传递
+/**
+ * @file Vue Router 路由配置 —— 定义应用的页面路由、路由守卫和加载状态
+ *
+ * 关键依赖：
+ *   Vue Router (MIT) —— Vue 官方路由管理器
+ *
+ * 采用 createWebHashHistory() 模式，因为 Electron 生产环境使用 loadFile() 本地文件加载，
+ * hash 模式不需要服务器端配置支持，更适合桌面应用场景。
  */
-
-/* createWebHistory()
-  理念：URL 是真实路径，服务器要配合前端路由。
-
-  createWebHashHistory()
-  理念：URL 的 # 后面是前端私有状态，服务器不用管。
-  由于我们使用Electron
-  Electron 里通常没有传统 Web 服务器，尤其生产环境 loadFile() 是本地文件加载，所以 hash 模式更省心。
-  */
 
 import { createRouter, createWebHashHistory } from "vue-router";
 import { isRouteLoading, shouldShowLoading } from "@/components/common/loadingState.js";

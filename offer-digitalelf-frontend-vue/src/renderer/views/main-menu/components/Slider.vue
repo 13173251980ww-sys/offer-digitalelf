@@ -10,6 +10,10 @@
   </div>
 </template>
 
+<!--
+  Slider.vue —— 面试存档侧边列表
+  从后端获取存档列表，渲染为可点击的 ButtonPrimary 按钮，点击跳转至面试总结页
+-->
 <script setup>
 import { ref, onMounted } from "vue";
 import ButtonPrimary from "@/views/main-menu/components/ButtonPrimary.vue";

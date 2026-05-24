@@ -1,8 +1,22 @@
+"""
+TTS 语音合成与口型同步模块
+
+通过阿里云 DashScope TTS 服务将文本合成为语音，并通过 WAV 分析生成 Live2D 口型帧数据。
+
+核心链路：
+  TTS 合成 WAV → compute_volume_frames() 按 100ms 分片计算 RMS 能量
+  → 归一化到 [0, 1] → 前端 LipSyncBridge 驱动 Live2D 嘴部参数
+
+关键依赖：
+  - DashScope SDK (Apache 2.0 License) - 阿里云 TTS 语音合成
+  - winsound (Windows API) - 本地音频播放
+"""
+
 import base64
 import math
 import struct
-import winsound
-from dashscope.audio.tts import SpeechSynthesizer
+import winsound  # Windows 音频 API
+from dashscope.audio.tts import SpeechSynthesizer  # 阿里云 TTS (Apache 2.0 License)
 from .config import GLOBAL_CONFIG
 
 

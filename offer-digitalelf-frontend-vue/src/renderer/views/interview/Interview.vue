@@ -157,6 +157,16 @@
   </div>
 </template>
 
+<!--
+  Interview.vue —— AI 面试页面
+  核心面试流程：上传简历 -> 启动面试 -> WebSocket 实时通信 -> 问答/评分/情绪分析 -> 面试结束弹窗
+
+  关键依赖：
+    Live2D Cubism SDK for Web —— 虚拟数字人渲染引擎（Live2D 专有许可）
+    Vue Router (MIT) —— 路由跳转
+    WebSocket 原生 API —— 实时双向通信
+    Axios (MIT) —— HTTP 文件上传
+-->
 <script setup>
 import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -164,6 +174,7 @@ import Live2DCanvas from '@/components/live2d/Live2DCanvas.vue'
 import Upload from '@/views/interview/components/Upload.vue'
 import wsClient from '@/services/websocket/websocket'
 import { pythonHttp } from '@/services/http/http'
+// Live2D Cubism SDK for Web - 口型同步桥接
 import { LipSyncBridge } from '@/live2d/runtime/lipsyncbridge'
 import Logo from "@/components/layout/Logo.vue";
 import SettingsButton from "@/components/layout/SettingsButton.vue";

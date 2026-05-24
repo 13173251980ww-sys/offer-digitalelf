@@ -2,8 +2,23 @@
   <div class="markdown-body" @click="onClick" v-html="renderedHtml"></div>
 </template>
 
+<!--
+  MarkdownRenderer.vue —— Markdown 渲染组件
+  将 Obsidian 笔记的 Markdown 内容渲染为 HTML，支持 Wiki 链接 [[link]] 和内嵌图片 ![[]]
+
+  关键依赖：
+    marked (MIT) —— Markdown 解析与渲染库
+
+  Props:
+    content: String   —— Markdown 原始文本
+    allNotes: Array   —— 所有笔记列表（用于 Wiki 链接解析）
+    images: Object    —— 图片映射表 { filename: dataURL }
+  Emits:
+    navigate —— 点击 Wiki 链接时触发，传递目标笔记标题
+-->
 <script setup>
 import { computed } from 'vue'
+// marked - Markdown 解析与渲染库 (MIT)
 import { marked } from 'marked'
 
 const props = defineProps({

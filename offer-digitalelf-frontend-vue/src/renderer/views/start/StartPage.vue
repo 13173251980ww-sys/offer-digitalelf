@@ -35,6 +35,10 @@
   </div>
 </template>
 
+<!--
+  StartPage.vue —— 应用启动/欢迎页
+  先展示 Studio Logo 开场动画（2s 驻留 + 0.6s 淡出），然后显示主背景视频 + 开始按钮
+-->
 <script setup>
 import { ref, onMounted } from 'vue'
 import ButtonStart from "@/views/start/components/ButtonStart.vue";

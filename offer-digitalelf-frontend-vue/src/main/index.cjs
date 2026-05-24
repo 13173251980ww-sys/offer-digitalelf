@@ -1,3 +1,9 @@
+/**
+ * @file Electron 主进程入口 —— 管理应用生命周期、窗口创建、后端服务启动、IPC 通信
+ *
+ * 关键依赖：
+ *   Electron (MIT) —— 跨平台桌面应用框架
+ */
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
@@ -11,6 +17,10 @@ let fastapiProcess = null;
 let mongod = null;
 const configStore = new ConfigStore();
 
+/**
+ * 获取 Express 后端根目录路径（开发/生产环境自适应）
+ * @returns {string} 后端根目录路径
+ */
 function getExpressRoot() {
   if (isDev) {
     return path.resolve(__dirname, "../../../offer-digitalelf-backend-express");
@@ -18,6 +28,10 @@ function getExpressRoot() {
   return path.join(process.resourcesPath, "offer-digitalelf-backend-express");
 }
 
+/**
+ * 获取内嵌 MongoDB 二进制文件路径（开发/生产环境自适应）
+ * @returns {string} mongod.exe 路径
+ */
 function getMongoBinaryPath() {
   if (isDev) {
     return path.resolve(__dirname, "../../mongodb-binary/mongod.exe");
@@ -25,12 +39,23 @@ function getMongoBinaryPath() {
   return path.join(process.resourcesPath, "mongodb-binary/mongod.exe");
 }
 
+/**
+ * 向渲染进程推送后端服务状态更新
+ * @param {string} status - 状态标识 (mongodb/express/fastapi/error/complete)
+ * @param {string} message - 状态描述文本
+ * @param {number} progress - 进度百分比 (0-100)
+ */
 function sendStatus(status, message, progress) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send("backend:status", { status, message, progress });
   }
 }
 
+/**
+ * 启动 MongoDB 内存数据库 + Express API 服务
+ * 使用 mongodb-memory-server 管理内嵌 MongoDB，通过 fork 启动 Express 子进程
+ * @returns {Promise<void>}
+ */
 function startMongoAndExpress() {
   return new Promise(async (resolve, reject) => {
     try {
@@ -169,6 +194,10 @@ function startMongoAndExpress() {
   });
 }
 
+/**
+ * 获取 FastAPI 后端根目录路径（开发/生产环境自适应）
+ * @returns {string} FastAPI 后端根目录路径
+ */
 function getFastAPIRoot() {
   if (isDev) {
     return path.resolve(__dirname, "../../../offer-digitalelf-backend-fast");
@@ -176,6 +205,11 @@ function getFastAPIRoot() {
   return path.join(process.resourcesPath, "offer-digitalelf-backend-fast");
 }
 
+/**
+ * 启动 FastAPI AI 分析服务（Python 后端）
+ * 开发环境使用 python 解释器运行，生产环境使用 PyInstaller 打包的可执行文件
+ * @returns {Promise<void>}
+ */
 function startFastAPI() {
   return new Promise((resolve, reject) => {
     const fastapiPort = String(configStore.get("fastapiPort"));
@@ -254,6 +288,10 @@ function startFastAPI() {
   });
 }
 
+/**
+ * 创建主窗口，支持根据屏幕尺寸自适应等比缩放
+ * 设计基准 1440x900，最小窗口 1024x680
+ */
 function createWindow() {
   const iconPath = path.join(__dirname, "icon.png");
 
@@ -305,7 +343,7 @@ function createWindow() {
   });
 }
 
-// IPC handlers
+// ── IPC 通信处理 —— 渲染进程与主进程之间的通信桥梁 ──
 ipcMain.handle("config:get", (_event, key) => {
   return configStore.get(key);
 });
@@ -354,7 +392,7 @@ ipcMain.handle("obsidian:readVault", (_event, vaultPath) => {
   }
 });
 
-// App lifecycle
+// ── 应用生命周期 —— 启动流程: 创建窗口 -> 启动 MongoDB -> 启动 Express -> 启动 FastAPI ──
 app.whenReady().then(async () => {
   createWindow();
 
@@ -381,7 +419,8 @@ app.on("window-all-closed", () => {
   }
 });
 
-// ── Obsidian vault parsing (runtime, ported from vite-plugin-obsidian.js) ──
+// ── Obsidian 笔记库解析（运行时版本，从 vite-plugin-obsidian.js 移植）──
+// 在主进程中解析 Obsidian vault，通过 IPC 将结果传递给渲染进程
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp', '.ico']);
 
@@ -393,6 +432,13 @@ const MIME_MAP = {
 
 const WIKILINK_RE = /\[\[([^\]]+?)(?:\|([^\]]+))?\]\]/g;
 
+/**
+ * 递归遍历目录，收集符合扩展名的文件
+ * @param {string} dir - 起始目录
+ * @param {Set<string>} exts - 目标扩展名集合
+ * @param {string} basePath - 基准路径（用于计算相对路径）
+ * @returns {Array<{fullPath: string, relativePath: string}>}
+ */
 function walkDir(dir, exts, basePath) {
   const files = [];
   if (!fs.existsSync(dir)) return files;
@@ -501,7 +547,7 @@ function parseVault(vaultPath) {
   return { notes, graph: { nodes, links: links_arr }, images, error: null };
 }
 
-// ── Process cleanup ──
+// ── 进程清理 —— 应用退出时递归终止子进程和 MongoDB 实例 ──
 
 function killProcessTree(proc) {
   if (!proc || !proc.pid) return;

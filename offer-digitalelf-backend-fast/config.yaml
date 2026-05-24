@@ -1,22 +1,51 @@
+# ============================================================
+# Offer Digital Elf - AI面试系统 配置文件
+# ============================================================
+# 本文件配置阿里云 DashScope 各 AI 模型的选择及参数
+# 使用 PyYAML 解析 (MIT License)
+# ============================================================
+
 aliyun:
+  # ---- 简历解析模型 ----
+  # 用于从简历图片中提取结构化信息（OCR + 视觉理解）
   resume_parse_model: qwen3-vl-plus
+
+  # ---- 面试题生成模型 ----
+  # 根据简历中的项目描述生成个性化面试题
   question_generate_model: qwen-plus
+
+  # ---- 答案评分模型 ----
+  # 对候选人的回答进行多维度评分（逻辑/技术/流畅度等）
   score_analyze_model: qwen-plus
+
+  # ---- 最终报告模型 ----
+  # 汇总所有面试记录生成最终评估报告
   final_report_model: qwen-turbo
+
+  # ---- 追问决策模型 ----
+  # 判断是否需要对候选人回答进行追问，并生成追问内容
   follow_up_model: qwen-plus
+
+  # ---- 表情分析模型 ----
+  # 视觉模型，分析摄像头画面中候选人的面部表情和情绪
   emotion_analyze_model: qwen3-vl-plus
+
+  # ---- TTS（语音合成）模型 ----
+  # 面试官问题文字转语音，驱动 Live2D 口型
   tts_model: sambert-zhiqi-v1
   tts_voice: zhiqi
+
+  # ---- ASR（语音识别）模型 ----
+  # 候选人的语音回答转为文本，实时流式识别
   asr_model: qwen3-asr-flash-realtime
   asr_language: zh
   asr_sample_rate: 16000
   asr_silence_duration_ms: 800
+
+  # ---- 简历优化模型 ----
+  # 对简历内容提出改进建议和优化方向
   resume_optimize_model: qwen-plus
+
+  # ---- 职位搜索模型 ----
+  # 根据简历信息搜索匹配的招聘岗位（需联网搜索）
   job_search_model: qwen-plus
-
-
-
-
-
-
-

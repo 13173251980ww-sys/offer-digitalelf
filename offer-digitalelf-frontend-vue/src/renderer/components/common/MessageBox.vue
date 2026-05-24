@@ -7,6 +7,18 @@
   ></div>
 </template>
 
+<!--
+  MessageBox.vue —— 全局消息弹窗组件
+  支持 success / error / warning / info 四种类型，自动消失 + 悬停暂停倒计时
+  通过 createVNode 动态渲染，全局单例
+
+  暴露方法:
+    Message.success(text, duration)   -- 成功提示
+    Message.error(text, duration)     -- 错误提示
+    Message.warning(text, duration)   -- 警告提示
+    Message.info(text, duration)      -- 信息提示
+    Message.setPosition(placement, offset) -- 设置弹出位置
+-->
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 

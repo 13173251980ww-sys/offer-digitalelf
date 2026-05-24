@@ -30,6 +30,11 @@
   </div>
 </template>
 
+<!--
+  MainMenuPage.vue —— 主菜单页
+  左侧：面试存档 Slider 列表
+  右侧：面试入口（龙形按钮）+ 智能规划入口（凤形按钮），开场动画播放后显示
+-->
 <script setup>
 import {ref} from "vue";
 

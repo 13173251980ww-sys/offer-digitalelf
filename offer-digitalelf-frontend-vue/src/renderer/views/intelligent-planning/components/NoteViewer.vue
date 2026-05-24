@@ -16,6 +16,17 @@
   </div>
 </template>
 
+<!--
+  NoteViewer.vue —— 笔记内容查看器（右侧主区域）
+  展示选中笔记的文件夹路径、标题和 Markdown 渲染内容
+
+  Props:
+    note: Object     —— 当前笔记对象 { id, title, folder, content, links }
+    allNotes: Array  —— 所有笔记列表
+    images: Object   —— 图片映射表
+  Emits:
+    navigate —— 点击 Wiki 链接时触发，传递目标标题
+-->
 <script setup>
 import MarkdownRenderer from './MarkdownRenderer.vue'
 

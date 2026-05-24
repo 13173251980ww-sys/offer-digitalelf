@@ -1,3 +1,9 @@
+/**
+ * @file 测试报告生成脚本 —— 解析 Vitest JSON 输出，生成 Markdown 测试历史报告
+ *
+ * 关键依赖：
+ *   Vitest (MIT) —— 测试框架，输出 JSON 格式结果
+ */
 import fs from "node:fs";
 import path from "node:path";
 

@@ -1,3 +1,4 @@
+<!-- SettingsButton.vue —— 设置页入口按钮，显示 SVG 齿轮图标，路由至 /settings -->
 <template>
   <router-link to="/settings" class="settings-button" aria-label="设置">
     <svg viewBox="0 0 64 64" role="img" aria-hidden="true">

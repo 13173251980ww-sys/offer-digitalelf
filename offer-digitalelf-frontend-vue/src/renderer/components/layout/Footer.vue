@@ -2,6 +2,7 @@
   <div class="footer"></div>
 </template>
 
+<!-- Footer.vue —— 底部装饰栏 -->
 <script setup>
 
 </script>

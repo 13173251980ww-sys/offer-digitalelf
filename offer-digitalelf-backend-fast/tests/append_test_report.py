@@ -1,19 +1,29 @@
+"""
+测试报告追加与生成脚本
+
+读取 pytest-json-report 生成的 latest.json 测试结果，
+追加到 test-history.json 历史记录中，
+并生成 Markdown 格式的自动化测试历史报告 test-report.md。
+"""
 import json
 from datetime import datetime
 from pathlib import Path
 
-latest_path = Path("tests/latest.json")
-history_path = Path("tests/test-history.json")
-report_path = Path("tests/test-report.md")
+# 输入输出文件路径
+latest_path = Path("tests/latest.json")      # pytest 生成的原始 JSON 报告
+history_path = Path("tests/test-history.json")  # 历史测试记录（累积）
+report_path = Path("tests/test-report.md")     # 输出的 Markdown 报告
 
 
 def escape_md(value):
+    """转义 Markdown 特殊字符（|、换行等），避免表格格式错乱。"""
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
 raw = latest_path.read_text(encoding="utf-8")
 result = json.loads(raw)
 
+# 解析测试时间
 created = result.get("created")
 if created:
     test_time = datetime.fromtimestamp(created).strftime("%Y/%m/%d %H:%M:%S")
@@ -23,6 +33,7 @@ else:
 tests = result.get("tests", [])
 summary = result.get("summary", {})
 
+# 构建用例明细
 rows = []
 test_files = set()
 failed_files = set()
@@ -51,6 +62,7 @@ num_total_tests = summary.get("total", len(tests))
 num_passed_tests = summary.get("passed", 0)
 num_failed_tests = summary.get("failed", 0) + summary.get("error", 0)
 
+# 构建当前测试记录
 current_record = {
     "testTime": test_time,
     "success": result.get("exitcode", 1) == 0,
@@ -65,6 +77,7 @@ current_record = {
     "cases": rows,
 }
 
+# 读取历史记录并追加
 history = []
 
 if history_path.exists():
@@ -79,6 +92,7 @@ history_path.write_text(
     encoding="utf-8",
 )
 
+# 生成 Markdown 报告
 sections = []
 
 for index, record in enumerate(history, start=1):

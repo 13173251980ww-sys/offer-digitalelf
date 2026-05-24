@@ -514,3 +514,16 @@ pytest tests/
 cd offer-digitalelf-frontend-vue
 npm test
 ```
+
+---
+
+## 开源声明
+
+本项目使用了大量开源软件，详细列表请参阅 [开源软件声明](OPEN_SOURCE_ACKNOWLEDGMENTS.md)。
+
+关键技术栈开源许可：
+- Vue 3 / Vite / Electron / Express / Mongoose / LangGraph / FastAPI / PyAudio — MIT License
+- ECharts / DashScope SDK / ChromaDB / OpenCV — Apache 2.0 License
+- Live2D Cubism SDK — Live2D 专有许可（非商业/教育用途免费使用）
+
+本项目以 **MIT License** 开源。

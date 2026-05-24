@@ -1,3 +1,12 @@
+/**
+ * @file Vite 插件：虚拟 Obsidian Vault 模块
+ * 构建时将 Obsidian 笔记库解析为虚拟模块 `virtual:obsidian-vault`
+ * 供渲染进程直接导入使用，避免运行时文件系统访问
+ *
+ * 关键依赖：
+ *   Vite (MIT) —— 构建工具插件 API
+ */
+
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, extname, relative, dirname } from 'node:path'
 
@@ -60,6 +69,11 @@ function toPosix(p) {
   return p.replace(/\\/g, '/')
 }
 
+/**
+ * 解析 Obsidian 笔记库：提取 Markdown 文件、Image 资源、Wiki 链接和知识图谱
+ * @param {string} vaultPath - 笔记库根路径
+ * @returns {{notes: Array, graph: {nodes: Array, links: Array}, images: Object, error: string|null}}
+ */
 function parseVault(vaultPath) {
   const mdEntries = walkDir(vaultPath, new Set(['.md']), vaultPath)
   const imageEntries = walkDir(vaultPath, IMAGE_EXTS, vaultPath)
@@ -141,6 +155,12 @@ function parseVault(vaultPath) {
   return { notes, graph: { nodes, links: links_arr }, images, error: null }
 }
 
+/**
+ * Vite 插件入口：创建虚拟模块 `virtual:obsidian-vault`
+ * @param {Object} options - 插件选项
+ * @param {string} [options.vaultPath] - Obsidian 笔记库路径（也可通过环境变量 VITE_OBSIDIAN_VAULT_PATH 提供）
+ * @returns {Object} Vite 插件对象
+ */
 export default function vitePluginObsidian(options = {}) {
   let vaultData = { notes: [], graph: { nodes: [], links: [] }, images: {}, error: null }
 

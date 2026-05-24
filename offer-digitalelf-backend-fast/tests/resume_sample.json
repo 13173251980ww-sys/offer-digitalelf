@@ -1,7 +1,7 @@
 {
-  "name": "陈树硕",
-  "phone": "13812345678",
-  "email": "chenshushuo@example.com",
+  "name": "张明",
+  "phone": "13800138000",
+  "email": "zhangming@example.com",
   "target_role": "前端开发工程师",
   "years_experience": 2,
   "skills": [
@@ -20,14 +20,14 @@
   ],
   "work_experience": [
     {
-      "company": "杭州数字精灵科技有限公司",
+      "company": "某互联网科技有限公司",
       "position": "前端开发工程师",
       "start_date": "2024-07",
       "end_date": "至今",
       "description": "负责公司核心产品后台管理系统的前端开发，使用 Vue3 + TypeScript + Element Plus 技术栈。独立完成权限管理模块、动态表单引擎和图表数据看板的开发与维护。参与组件库建设，封装通用业务组件 20+，推动团队代码规范和 Code Review 流程。"
     },
     {
-      "company": "上海极光网络科技有限公司",
+      "company": "某信息技术有限公司",
       "position": "前端开发实习生",
       "start_date": "2023-09",
       "end_date": "2024-06",
@@ -56,7 +56,7 @@
   ],
   "education": [
     {
-      "school": "浙江工业大学",
+      "school": "某工业大学",
       "degree": "本科",
       "major": "软件工程",
       "graduation_year": "2024"

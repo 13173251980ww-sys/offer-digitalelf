@@ -1,3 +1,7 @@
+/**
+ * 全局样式入口 —— 引入变量和通用样式，定义页面级布局规则
+ * 模拟 Electron 1440x900 窗口效果，.app-scalable 容器等比缩放适配小屏
+ */
 @import "./variables.css";
 @import "./common.css";
 

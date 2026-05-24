@@ -27,6 +27,15 @@
   </button>
 </template>
 
+<!--
+  ButtonStart.vue —— "开始"按钮组件
+  循环切换 Default / Timing 两态（1.5s Default -> 0.5s Timing），模拟呼吸灯效果
+
+  Props:
+    disabled: Boolean —— 是否禁用按钮
+  Emits:
+    click —— 点击事件
+-->
 <script setup>
 import { onMounted, onUnmounted, ref } from "vue";
 

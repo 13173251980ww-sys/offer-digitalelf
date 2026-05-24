@@ -1,4 +1,22 @@
-# 测试API_KET是否能从环境变量中正确读取
+"""
+开发测试脚本集合
+
+包含各种功能测试代码（开发阶段使用，现均已注释）：
+  - DashScope API Key 环境变量读取测试
+  - WebSocket 连接测试
+  - 大模型 TTS 语音合成回复测试
+  - 麦克风输入测试
+  - 摄像头画面采集测试
+
+关键依赖：
+  - DashScope SDK (Apache 2.0 License) - 阿里云 AI 服务
+  - websocket-client (BSD License) - WebSocket 客户端
+  - python-dotenv (BSD 3-Clause License) - 环境变量加载
+  - OpenCV / opencv-python (Apache 2.0 License) - 摄像头采集
+  - PyAudio (MIT License) - 麦克风音频采集
+"""
+
+# 测试API_KEY是否能从环境变量中正确读取
 # from dotenv import load_dotenv
 # import os
 # def test_dashscope_api_key_exists():
@@ -54,7 +72,7 @@
 #
 # def on_message(ws, message):
 #     print("收到服务器消息：")
-#     # “把服务器发来的 JSON 解析后，再格式化打印，中文正常显示”
+#     # "把服务器发来的 JSON 解析后，再格式化打印，中文正常显示"
 #     print(json.dumps(json.loads(message), indent=2, ensure_ascii=False))
 #
 # def on_error(ws, error):

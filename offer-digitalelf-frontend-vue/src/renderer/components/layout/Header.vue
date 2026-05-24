@@ -4,6 +4,7 @@
   </div>
 </template>
 
+<!-- Header.vue —— 顶部导航栏，包含 Logo 组件 -->
 <script setup>
 import Logo from "@/components/layout/Logo.vue";
 </script>

@@ -1,4 +1,10 @@
-// runtime/utils/message.js
+/**
+ * @file 全局消息提示工具 —— 动态创建 Message 组件实例并管理弹窗显示
+ *
+ * 关键依赖：
+ *   Vue 3 (MIT) —— createVNode / render API 动态渲染组件
+ */
+
 import { createVNode, render } from "vue";
 import MessageBox from "@/components/common/MessageBox.vue";
 let api = null;

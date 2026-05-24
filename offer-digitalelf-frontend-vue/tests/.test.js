@@ -1,3 +1,10 @@
+/**
+ * @file 测试用例 —— Electron 窗口尺寸验证
+ * 此文件为预留测试模板，当前所有测试用例已注释
+ *
+ * 关键依赖：
+ *   Vitest (MIT) —— Vite 原生测试框架
+ */
 // import { describe, expect, it } from "vitest";
 
 // 测试Electron窗口尺寸

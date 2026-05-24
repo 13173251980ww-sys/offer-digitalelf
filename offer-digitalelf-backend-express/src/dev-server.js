@@ -1,12 +1,18 @@
-// 开发用：启动内存 MongoDB + 种子数据 + Express 服务
-// 用法: node src/dev-server.js
-// 启动后可用 Apifox 测试 http://localhost:3001/api-node/archives 和 summaries
+/**
+ * @file 开发环境一键启动脚本
+ * @description 启动内存 MongoDB 实例、插入模拟种子数据，然后启动 Express 服务，方便本地开发和调试
+ * @usage node src/dev-server.js
+ * @uses mongodb-memory-server - 嵌入式 MongoDB 内存实例（MIT License）
+ * @uses mongoose - MongoDB ODM 对象建模（MIT License）
+ * @uses express - Web 框架
+ */
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import { app, connectDB } from "./app.js";
 
 const PORT = process.env.PORT || 3001;
 
+// 种子数据：3 位模拟候选人的面试档案
 const seedData = [
   {
     session_id: "a1b2c3d4e5f6a7b8",
@@ -68,13 +74,18 @@ const seedData = [
   },
 ];
 
+/**
+ * 初始化内存 MongoDB、连接数据库、插入种子数据并启动服务
+ */
 async function main() {
+  // 创建内存 MongoDB 实例
   const mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
   console.log(`[dev] MongoDB 内存实例启动: ${uri}`);
 
   await connectDB(uri);
 
+  // 清空旧数据并插入种子数据
   const db = mongoose.connection.db;
   await db.collection("interviews").deleteMany({});
   await db.collection("interviews").insertMany(seedData);

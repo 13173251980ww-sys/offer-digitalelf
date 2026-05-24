@@ -1,12 +1,19 @@
+"""
+简历优化响应格式 (JSON Schema)
+
+定义 ResumeOptimizeAgent 的结构化输出格式。
+包含优化版简历、逐项改进建议、技能分析、整体评估和评分。
+"""
+
 RESUME_OPTIMIZE_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": [
-        "optimized_resume",
-        "improvements",
-        "skills_analysis",
-        "overall_assessment",
-        "score",
+        "optimized_resume",   # 优化后的简历
+        "improvements",       # 改进对比列表
+        "skills_analysis",    # 技能分析
+        "overall_assessment", # 整体评估
+        "score",              # 综合评分 (0-100)
     ],
     "properties": {
         "optimized_resume": {

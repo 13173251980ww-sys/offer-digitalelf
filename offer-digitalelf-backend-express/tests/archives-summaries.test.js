@@ -1,3 +1,11 @@
+/**
+ * @file 面试档案与详情接口集成测试
+ * @description 使用内存 MongoDB 对 archives 和 summaries API 端点进行端到端测试
+ * @uses jest - JavaScript 测试框架（MIT License）
+ * @uses supertest - HTTP 请求测试库（MIT License）
+ * @uses mongodb-memory-server - 测试用嵌入式 MongoDB（MIT License）
+ * @uses mongoose - MongoDB ODM（MIT License）
+ */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import request from "supertest";
 import mongoose from "mongoose";
@@ -6,6 +14,7 @@ import { app, connectDB } from "../src/app.js";
 
 let mongoServer;
 
+// 测试用种子数据：2 条模拟候选人面试记录
 const seedData = [
   {
     session_id: "test-archives-001",
@@ -57,6 +66,7 @@ const seedData = [
   },
 ];
 
+// 在所有测试前：启动内存 MongoDB、连接数据库并插入种子数据
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
@@ -67,6 +77,7 @@ beforeAll(async () => {
   await col.insertMany(seedData);
 }, 60000);
 
+// 在所有测试后：断开数据库连接并停止内存 MongoDB 实例
 afterAll(async () => {
   await mongoose.disconnect();
   if (mongoServer) {
@@ -74,6 +85,7 @@ afterAll(async () => {
   }
 });
 
+// 面试档案接口测试套件
 describe("GET /api-node/archives", () => {
   it("应返回包含 namelist 数组的 JSON", async () => {
     const res = await request(app).get("/api-node/archives");
@@ -113,6 +125,7 @@ describe("GET /api-node/archives", () => {
   });
 });
 
+// 面试详情接口测试套件
 describe("GET /api-node/summaries", () => {
   it("应返回指定 id 的完整面试详情", async () => {
     const res = await request(app).get("/api-node/summaries?id=test-archives-001");

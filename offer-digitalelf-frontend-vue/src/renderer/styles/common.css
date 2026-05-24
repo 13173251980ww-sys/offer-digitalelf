@@ -1,4 +1,10 @@
-/*字体样式*/
+/**
+ * 通用样式 —— 字体定义、排版系统、基础颜色变量
+ *
+ * 关键依赖：
+ *   Inter 字体 (SIL Open Font License)
+ */
+/* 字体加载 */
 @font-face {
   font-family: "Inter";
   src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");

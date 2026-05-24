@@ -40,9 +40,19 @@
   </div>
 </template>
 
+<!--
+  SettingsPage.vue —— 设置页面
+  仅在 Electron 桌面应用中可用，用于配置 DashScope API Key 和 Obsidian 笔记库路径
+
+  关键依赖：
+    Element Plus (MIT) —— UI 组件（el-input, el-button, ElMessage）
+    Vue Router (MIT) —— 路由返回
+    Electron (MIT) —— electronAPI 配置读写
+-->
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
+// Element Plus - Vue 3 UI 组件库 (MIT)
 import { ElMessage } from "element-plus";
 
 const router = useRouter();

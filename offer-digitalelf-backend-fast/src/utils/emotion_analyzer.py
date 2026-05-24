@@ -1,3 +1,14 @@
+"""
+实时面部表情分析模块
+
+通过 OpenCV 采集摄像头画面，每 3 秒截取一帧发送给 Qwen3-VL 多模态模型进行表情分析。
+分析结果存入时间线，通过 WebSocket 实时推送情绪变化给前端展示。
+
+关键依赖：
+  - OpenCV / opencv-python (Apache 2.0 License) - 摄像头采集与画面预览
+  - Qwen3-VL (阿里云 DashScope) - 多模态视觉表情识别
+"""
+
 import json
 import base64
 import threading

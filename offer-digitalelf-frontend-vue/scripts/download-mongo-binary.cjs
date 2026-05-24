@@ -1,3 +1,11 @@
+/**
+ * @file MongoDB 二进制文件下载脚本 —— 从官方源下载 Windows 版 MongoDB 并提取 mongod.exe
+ * 用于构建时将特定版本的 MongoDB 内嵌到 Electron 应用中
+ *
+ * 关键依赖：
+ *   yauzl —— ZIP 解压库
+ */
+
 const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");

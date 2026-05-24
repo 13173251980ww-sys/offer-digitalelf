@@ -36,6 +36,13 @@
   </Teleport>
 </template>
 
+<!--
+  BackendLoading.vue —— 后端服务启动加载页面
+  显示 MongoDB、Express、FastAPI 三个服务的启动进度，所有服务就绪后触发 onReady 回调
+
+  Props:
+    onReady: Function —— 所有服务就绪后的回调函数
+-->
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import logoSrc from "@/assets/pngs/logo.png";

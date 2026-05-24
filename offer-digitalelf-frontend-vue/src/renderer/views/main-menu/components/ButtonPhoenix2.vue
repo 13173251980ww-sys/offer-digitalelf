@@ -24,6 +24,10 @@
   </section>
 </template>
 
+<!--
+  ButtonPhoenix2.vue —— 智能规划入口按钮（凤形 PNG 组件，新版）
+  hover 切换 Default/Hover 图片，带缩放动画，路由至 /intelligent-planning
+-->
 <script setup>
 import { ref } from "vue";
 

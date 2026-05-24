@@ -40,6 +40,18 @@
   </div>
 </template>
 
+<!--
+  NoteList.vue —— 笔记列表组件（左侧边栏）
+  按文件夹分组展示笔记，支持搜索过滤和展开/折叠文件夹
+
+  Props:
+    notes: Array       —— 笔记列表
+    selectedId: String —— 当前选中的笔记 ID
+    searchQuery: String —— 搜索关键词
+  Emits:
+    select —— 点击笔记时触发
+    search —— 搜索内容变化时触发（防抖 200ms）
+-->
 <script setup>
 import { computed } from 'vue'
 

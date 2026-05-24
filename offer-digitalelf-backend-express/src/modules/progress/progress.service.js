@@ -1,5 +1,10 @@
+/**
+ * @file 成长进度服务层
+ * @description 核心业务逻辑：根据候选人历史面试记录计算各维度评分趋势、生成个性化建议和综合报告
+ */
 import { progressRepository } from "./progress.repository.js";
 
+// 评估维度定义：五个核心面试评分维度
 const DIMS = [
   { key: "score_tech_avg", label: "技术能力" },
   { key: "score_logic_avg", label: "逻辑思维" },
@@ -8,6 +13,7 @@ const DIMS = [
   { key: "score_confidence_avg", label: "自信程度" },
 ];
 
+// 各维度的趋势建议模板，按方向（上升/下降/稳定）区分话术
 const SUGGESTIONS = {
   score_tech_avg: {
     up: "技术能力持续提升中（+{change}分），项目实战练习效果显著。建议继续深入框架原理和性能优化方向。",
@@ -36,12 +42,19 @@ const SUGGESTIONS = {
   },
 };
 
+// 综合评分整体趋势话术模板
 const OVERALL_SUGGESTIONS = {
   up: "整体趋势向好，综合评分从 {first} 分提升至 {last} 分，进步 {change} 分。",
   down: "综合评分有所回落，从 {first} 分降至 {last} 分，需要引起重视。",
   stable: "综合评分保持平稳，整体水平在 {avg} 分左右，需要寻找突破口进一步提升。",
 };
 
+/**
+ * 计算评分趋势
+ * @description 比较数组首尾值的变化幅度，超过±2分判为上升/下降，否则为稳定
+ * @param {number[]} values - 按时间顺序排列的评分值
+ * @returns {{ values: number[], direction: string, change: number }} 趋势分析结果
+ */
 function calcTrend(values) {
   if (values.length < 2) {
     return { values, direction: "stable", change: 0 };
@@ -59,19 +72,37 @@ function calcTrend(values) {
   return { values, direction, change };
 }
 
+/**
+ * 计算平均值（保留一位小数）
+ * @param {number[]} values - 数值数组
+ * @returns {number} 平均值
+ */
 function avg(values) {
   return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
 }
 
+/**
+ * 根据趋势生成维度建议文案
+ * @param {string} dimKey - 维度键名
+ * @param {Object} trend - 趋势对象
+ * @returns {string} 替换变量后的建议文案
+ */
 function generateSuggestion(dimKey, trend) {
   const template = SUGGESTIONS[dimKey]?.[trend.direction] ?? "";
   return template.replace("{change}", String(Math.abs(trend.change)));
 }
 
+/**
+ * 生成综合成长报告文案
+ * @param {Object} overallTrend - 综合评分趋势
+ * @param {Object} dimsTrend - 各维度趋势集合
+ * @param {Object|null} weakest - 最薄弱维度信息
+ * @returns {string} 综合报告文案
+ */
 function generateOverallSummary(overallTrend, dimsTrend, weakest) {
   const lines = [];
 
-  // 整体趋势
+  // 整体趋势段落
   if (overallTrend.values.length >= 2) {
     const tpl = OVERALL_SUGGESTIONS[overallTrend.direction];
     lines.push(
@@ -85,12 +116,12 @@ function generateOverallSummary(overallTrend, dimsTrend, weakest) {
     lines.push(`当前综合评分 ${overallTrend.values[0]} 分，尚未形成趋势，建议多参加面试练习。`);
   }
 
-  // 最薄弱维度
+  // 最薄弱维度分析
   if (weakest) {
     lines.push(`${weakest.name}是当前最需要关注的维度（平均 ${weakest.avg} 分）。${weakest.suggestion}`);
   }
 
-  // 进步最快的维度
+  // 进步最快的维度（涨幅超过2分才提及）
   let bestDim = null;
   let bestChange = -Infinity;
   for (const dim of DIMS) {
@@ -107,10 +138,21 @@ function generateOverallSummary(overallTrend, dimsTrend, weakest) {
   return lines.join("");
 }
 
+/**
+ * 根据姓名查询候选人的所有历史面试记录
+ * @param {string} name - 候选人姓名
+ * @returns {Promise<Array>} 按时间升序排列的面试记录
+ */
 export async function getByName(name) {
   return await progressRepository.getByName(name);
 }
 
+/**
+ * 计算候选人成长进度报告
+ * @description 根据历史面试记录分析各维度趋势、找出薄弱环节和进步最大的维度，生成综合建议
+ * @param {Array} reports - 候选人的历史面试记录数组
+ * @returns {Object|null} 成长进度报告对象，包含趋势、建议等
+ */
 export function getProgress(reports) {
   if (!reports || reports.length === 0) {
     return null;
@@ -118,7 +160,7 @@ export function getProgress(reports) {
 
   const candidate = reports[0].candidate;
 
-  // 按时间顺序提取各维度分数
+  // 提取每次面试的关键数据
   const interviews = reports.map((r) => ({
     session_id: r.session_id,
     created_at: r.created_at,
@@ -127,14 +169,14 @@ export function getProgress(reports) {
     avg_scores: r.avg_scores,
   }));
 
-  // 计算各维度趋势
+  // 计算各维度和综合分的趋势
   const dimsTrend = {};
   for (const dim of DIMS) {
     dimsTrend[dim.key] = calcTrend(reports.map((r) => r.avg_scores[dim.key]));
   }
   const overallTrend = calcTrend(reports.map((r) => r.overall_avg));
 
-  // 找最薄弱维度（按均值最低）
+  // 找出平均分最低的维度作为最薄弱环节
   let weakest = null;
   let weakestAvg = Infinity;
   for (const dim of DIMS) {

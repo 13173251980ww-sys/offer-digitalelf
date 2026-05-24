@@ -1,3 +1,9 @@
+/**
+ * @file Electron 测试入口 —— 最小化 Electron 窗口创建，用于测试 Electron 配置
+ *
+ * 关键依赖：
+ *   Electron (MIT) —— 跨平台桌面应用框架
+ */
 import electron from "electron";
 
 const { app, BrowserWindow } = electron;

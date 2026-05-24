@@ -1,12 +1,19 @@
+"""
+表情分析响应格式 (JSON Schema)
+
+定义 EmotionAnalyzeAgent 的结构化输出格式。
+从单帧摄像头画面中分析：情绪标签、置信度、紧张度、自信度、参与度。
+"""
+
 EMOTION_ANALYZE_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": [
-        "emotion",
-        "confidence",
-        "nervousness_level",
-        "confidence_level",
-        "engagement_level",
+        "emotion",           # 情绪标签
+        "confidence",        # 分析置信度
+        "nervousness_level", # 紧张度 (0.0 ~ 1.0)
+        "confidence_level",  # 自信度 (0.0 ~ 1.0)
+        "engagement_level",  # 参与/专注度 (0.0 ~ 1.0)
     ],
     "properties": {
         "emotion": {
