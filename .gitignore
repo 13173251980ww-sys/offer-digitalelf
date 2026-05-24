@@ -54,6 +54,7 @@ htmlcov/
 *.snap
 *.deb
 *.rpm
+dist-electron/
 
 # ===== User uploads (never commit user data) =====
 uploads/
@@ -62,7 +63,7 @@ uploads/
 mongodb-data/
 
 # ===== Claude local settings =====
-**/.claude/settings.local.json
+**/.claude/
 
 # ===== Test artifacts (auto-generated, change every run) =====
 **/tests/latest.json

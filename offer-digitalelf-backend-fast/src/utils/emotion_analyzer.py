@@ -42,6 +42,7 @@ class EmotionAnalyzer:
         self._agent = None
         self._camera_thread = None
         self._active = False
+        self._error = None  # camera error reason, exposed via error property
 
         self._timeline: list[dict] = []
         self._timeline_lock = threading.Lock()
@@ -57,16 +58,23 @@ class EmotionAnalyzer:
             return
 
         if not API_KEY:
-            print("[EmotionAnalyzer] DASHSCOPE_API_KEY 未设置，跳过启动")
+            self._error = "DASHSCOPE_API_KEY 未设置"
+            print(f"[EmotionAnalyzer] {self._error}，跳过启动")
             return
 
         self._agent = EmotionAnalyzeAgent()
+        self._error = None
 
         self._active = True
         self._camera_thread = threading.Thread(target=self._camera_loop, daemon=True)
         self._camera_thread.start()
 
         print("[EmotionAnalyzer] 表情分析已启动 (Qwen-VL HTTP)")
+
+    @property
+    def error(self) -> str | None:
+        """摄像头启动失败原因，正常时为 None"""
+        return self._error
 
     def stop(self) -> dict:
         """关闭摄像头，返回完整情绪摘要"""
@@ -137,16 +145,19 @@ class EmotionAnalyzer:
         try:
             import cv2
         except ModuleNotFoundError:
-            print("[EmotionAnalyzer] cv2 未安装 (pip install opencv-python)，跳过摄像头采集")
+            self._error = "cv2 (opencv-python) 未安装，无法打开摄像头"
+            print(f"[EmotionAnalyzer] {self._error}")
             self._active = False
             return
 
         cap = cv2.VideoCapture(0)
         if not cap.isOpened():
-            print("[EmotionAnalyzer] 摄像头打开失败")
+            self._error = "无法打开摄像头 — 请检查摄像头是否被其他应用占用，或 Windows 隐私设置是否允许桌面应用访问摄像头"
+            print(f"[EmotionAnalyzer] {self._error}")
             self._active = False
             return
 
+        self._error = None
         print("[EmotionAnalyzer] 摄像头已启动 (~5fps, 640x480)")
 
         preview_window = "面试表情分析 - 摄像头预览"

@@ -23,6 +23,12 @@
 
       <div class="content-area notes-tab-content" v-if="activeTab === 'notes'">
         <aside class="notes-sidebar">
+          <div v-if="vaultError" class="vault-error-banner">
+            <span class="vault-error-icon">!</span>
+            {{ vaultError }}
+            <button class="vault-retry-btn" @click="loadVault">重试</button>
+          </div>
+          <div v-if="vaultLoading" class="vault-loading">正在加载笔记库...</div>
           <NoteList
             :notes="filteredNotes"
             :selectedId="selectedNote?.id"
@@ -435,7 +441,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import Logo from '@/components/layout/Logo.vue'
 import SettingsButton from '@/components/layout/SettingsButton.vue'
 import NoteList from './components/NoteList.vue'
@@ -448,7 +454,41 @@ import vaultDataRaw from 'virtual:obsidian-vault'
 
 // ── notes state ──
 const vaultData = ref(vaultDataRaw)
+const vaultError = ref(null)
+const vaultLoading = ref(false)
 const selectedNote = ref(vaultData.value.notes[0] || null)
+
+// In Electron, reload vault at runtime via IPC so the user-configured path is used
+async function loadVault() {
+  if (!window.electronAPI) return // not running in Electron
+  if (!window.electronAPI.obsidian) {
+    vaultError.value = "应用版本较旧，不支持运行时加载笔记库。请重新打包应用。"
+    console.warn("[Vault] electronAPI.obsidian not available — main process may be outdated")
+    return
+  }
+  vaultLoading.value = true
+  vaultError.value = null
+  try {
+    const data = await window.electronAPI.obsidian.readVault()
+    console.log("[Vault] IPC result:", data)
+    if (data && !data.error) {
+      vaultData.value = data
+      selectedNote.value = data.notes[0] || null
+    } else if (data?.error) {
+      vaultError.value = data.error
+      console.warn("[Vault] Error:", data.error)
+    }
+  } catch (err) {
+    vaultError.value = err.message || String(err)
+    console.error("[Vault] IPC failed:", err)
+  } finally {
+    vaultLoading.value = false
+  }
+}
+
+onMounted(() => {
+  loadVault()
+})
 const noteSearchQuery = ref('')
 const notesViewMode = ref('viewer')
 
@@ -1502,6 +1542,62 @@ function searchProgress() {
   border: 1px solid rgba(26,95,255,0.08);
   border-radius: var(--radius-16);
   padding: 18px 22px;
+}
+
+/* ── Vault status ── */
+
+.vault-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 77, 79, 0.12);
+  border: 1px solid rgba(255, 77, 79, 0.3);
+  border-radius: var(--radius-8);
+  color: #ff7875;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vault-error-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 77, 79, 0.2);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ff7875;
+}
+
+.vault-retry-btn {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 3px 12px;
+  background: rgba(255, 77, 79, 0.15);
+  border: 1px solid rgba(255, 77, 79, 0.25);
+  border-radius: var(--radius-8);
+  color: #ff7875;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.vault-retry-btn:hover {
+  background: rgba(255, 77, 79, 0.25);
+}
+
+.vault-loading {
+  margin: 8px;
+  padding: 10px 14px;
+  color: #8c8c8c;
+  font-size: 12px;
+  text-align: center;
 }
 
 /* ── Notes Tab ── */

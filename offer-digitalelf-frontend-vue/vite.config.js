@@ -10,6 +10,9 @@ export default defineConfig({
   envDir: "../..",
   base: "./",
   plugins: [vue(), vitePluginObsidian()],
+  build: {
+    outDir: "../../dist",
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src/renderer", import.meta.url)),

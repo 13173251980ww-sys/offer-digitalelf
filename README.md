@@ -410,6 +410,95 @@ FastAPI 后端也提供自带的 Swagger UI：启动后访问 `http://localhost:
 
 ---
 
+---
+
+## 打包版安装说明
+
+### 环境要求
+
+| 项目 | 最低要求 |
+|------|----------|
+| 操作系统 | Windows 10 或更高 |
+| 内存 | 8 GB（推荐 16 GB） |
+| 磁盘空间 | 1.5 GB |
+| 摄像头 | 用于面试过程中的实时表情分析（可选） |
+| 麦克风 | 用于语音回答问题（可选） |
+| 网络 | 需联网访问阿里云 DashScope AI 服务 |
+
+额外依赖：应用**自带所有运行环境**（Node.js、MongoDB、Python），无需用户手动安装。
+
+### 安装步骤
+
+1. **获取安装包**
+
+   找到 `offer-digitalelf-frontend-vue/dist-electron/` 目录下的 `Offer DigitalElf Setup x.x.x.exe`，复制到目标电脑。
+
+2. **运行安装程序**
+
+   双击安装包，选择安装目录，点击安装。安装完成后会自动在**桌面**和**开始菜单**创建快捷方式。
+
+3. **启动应用**
+
+   双击桌面图标启动。启动时会显示 loading 界面，依次自动拉起：
+   - MongoDB 数据库服务（内嵌，首次启动约 10-30 秒）
+   - Express API 服务
+   - FastAPI AI 分析服务
+
+   全部就绪后自动进入应用首页。
+
+### 首次使用配置
+
+进入应用后，点击右上角**齿轮图标**进入设置页面：
+
+1. **填入 API Key**
+
+   在 [阿里云 DashScope 控制台](https://dashscope.aliyuncs.com/) 获取 API Key，粘贴到 `DashScope API Key` 输入框。
+
+2. **（可选）配置 Obsidian 笔记库路径**
+
+   将本地 Obsidian Vault 的文件夹路径填入 `Obsidian Vault 路径`，用于「智能规划」页面的知识图谱功能。
+
+3. **保存设置**
+
+   点击保存，应用会自动重启 AI 服务使 API Key 生效。
+
+### 数据存储位置
+
+| 数据 | 路径 |
+|------|------|
+| 用户配置 | `%APPDATA%\offer-digitalelf-frontend-vue\config.json` |
+| 面试记录 | `%APPDATA%\offer-digitalelf-frontend-vue\mongodb-data\` |
+| 临时上传文件 | `%APPDATA%\offer-digitalelf-frontend-vue\fastapi-uploads\` |
+
+> 在文件管理器地址栏或 `Win + R` 运行框中粘贴 `%APPDATA%\offer-digitalelf-frontend-vue` 即可打开数据目录。
+
+### 清除数据
+
+删除 `%APPDATA%\offer-digitalelf-frontend-vue\mongodb-data\` 文件夹即可清空所有面试记录，下次启动应用会自动重建空数据库。
+
+### 卸载
+
+通过 Windows **设置 → 应用 → 已安装的应用** 找到 "Offer DigitalElf" 并卸载，或运行安装目录下的 `Uninstall Offer DigitalElf.exe`。
+
+### 常见问题
+
+**Q: 启动后一直显示 "AI 分析服务启动超时"？**
+A: 首次启动 PyInstaller 打包的 Python 程序需要解压运行环境，可能需要 1-2 分钟。如持续超时，请检查杀毒软件是否拦截了 `fastapi-backend.exe`。
+
+**Q: 摄像头没有自动打开？**
+A: 检查 Windows 隐私设置 → 摄像头，确保允许桌面应用访问摄像头。若仍无法打开，应用会显示具体错误提示。
+
+**Q: API 功能报 500 错误？**
+A: 前往设置页面检查 API Key 是否正确填写并保存。
+
+**Q: 窗口在小屏幕笔记本上显示不全？**
+A: 应用会自动根据屏幕尺寸等比缩放界面内容，确保完整显示。
+
+**Q: 在其他电脑上 Express 启动超时？**
+A: 可能缺少 Visual C++ 运行库。下载安装 [VC++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) 后重试。
+
+---
+
 ## 测试
 
 ```bash

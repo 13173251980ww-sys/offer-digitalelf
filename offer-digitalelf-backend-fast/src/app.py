@@ -97,9 +97,21 @@ async def interview_ws(websocket: WebSocket, session_id: str):
         from .utils.emotion_analyzer import get_emotion_analyzer
         analyzer = get_emotion_analyzer()
         last_sent_ts = 0.0
+        error_sent = False
         try:
             while session.phase != "ended":
                 await asyncio.sleep(3)
+                # Check for camera error and notify frontend once
+                cam_error = analyzer.error
+                if cam_error and not error_sent:
+                    error_sent = True
+                    try:
+                        await websocket.send_json({
+                            "type": "camera_error",
+                            "data": {"message": cam_error}
+                        })
+                    except Exception:
+                        break
                 if not analyzer.is_running():
                     continue
                 timeline = analyzer.get_full_timeline()

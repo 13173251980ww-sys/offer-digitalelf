@@ -33,10 +33,10 @@ export const ViewLogicalMaxBottom = -2.0;
 export const ViewLogicalMaxTop = 2.0;
 
 // 相対パス
-export const ResourcesPath = '/live2d/models/';
+export const ResourcesPath = './live2d/models/';
 
 // シェーダー相対パス
-export const ShaderPath = '/live2d/sdk/Framework/Shaders/WebGL/';
+export const ShaderPath = './live2d/sdk/Framework/Shaders/WebGL/';
 
 // モデルの後ろにある背景の画像ファイル
 export const BackImageName = 'back_class_normal.png';

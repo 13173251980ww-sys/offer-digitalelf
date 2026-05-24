@@ -1,4 +1,6 @@
 import asyncio
+import os
+import sys
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -7,8 +9,20 @@ from typing import Any, Dict, Optional
 
 from fastapi import WebSocket
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-UPLOADS_DIR = PROJECT_ROOT / "uploads"
+
+def _get_uploads_dir() -> Path:
+    env_uploads = os.environ.get("UPLOADS_DIR")
+    if env_uploads:
+        return Path(env_uploads)
+    if getattr(sys, 'frozen', False):
+        uploads = Path(os.environ.get("TEMP", ".")) / "offer-digitalelf" / "uploads"
+    else:
+        uploads = Path(__file__).resolve().parent.parent.parent / "uploads"
+    uploads.mkdir(parents=True, exist_ok=True)
+    return uploads
+
+
+UPLOADS_DIR = _get_uploads_dir()
 
 
 @dataclass

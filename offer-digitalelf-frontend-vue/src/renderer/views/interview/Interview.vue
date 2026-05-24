@@ -150,6 +150,7 @@
             </div>
           </div>
         </template>
+        <div v-else-if="cameraError" class="camera-error-text">{{ cameraError }}</div>
         <div v-else class="placeholder-text">等待情绪数据...</div>
       </div>
     </div>
@@ -180,6 +181,7 @@ const interviewEnded = ref(false)
 const qaList = reactive([])
 const currentScore = ref(null)
 const emotionData = ref(null)
+const cameraError = ref(null)
 
 // 文本输入相关
 const answerText = ref('')
@@ -249,6 +251,7 @@ function onFileChange(e) {
         qaList.length = 0
         currentScore.value = null
         emotionData.value = null
+        cameraError.value = null
         answerText.value = ''
         waitingForAnswer.value = false
         connectWs(sid)
@@ -327,6 +330,11 @@ function connectWs(sid) {
     emotionData.value = data
     const emoji = emotionEmojiMap[data.emotion]
     if (emoji) emotionEmoji.value = emoji
+  })
+
+  wsClient.on('camera_error', (data) => {
+    cameraError.value = data.message || '摄像头启动失败'
+    console.warn('[Interview] camera error:', data.message)
   })
 
   wsClient.on('report', (data) => {
@@ -485,6 +493,17 @@ onBeforeUnmount(() => {
   font-size: 13px;
   text-align: center;
   padding: 16px 0;
+}
+
+.camera-error-text {
+  color: #ff7875;
+  font-size: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  background: rgba(255, 77, 79, 0.08);
+  border: 1px solid rgba(255, 77, 79, 0.2);
+  border-radius: 8px;
+  line-height: 1.5;
 }
 
 /* ---- 问答区 ---- */

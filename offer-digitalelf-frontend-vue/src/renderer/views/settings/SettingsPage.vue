@@ -25,8 +25,10 @@
         </div>
 
         <div class="form-item">
-          <el-button type="primary" @click="save" :loading="saving">保存设置</el-button>
-          <el-button @click="cancel">返回</el-button>
+          <el-button type="primary" @click="save" :loading="saving" :disabled="restarting">
+            {{ restarting ? '正在重启 AI 服务...' : '保存设置' }}
+          </el-button>
+          <el-button @click="cancel" :disabled="restarting">返回</el-button>
         </div>
       </div>
 
@@ -47,6 +49,7 @@ const router = useRouter();
 
 const isElectron = ref(false);
 const saving = ref(false);
+const restarting = ref(false);
 
 const form = ref({
   dashscopeApiKey: "",
@@ -67,9 +70,23 @@ async function save() {
   try {
     await window.electronAPI.config.set("dashscopeApiKey", form.value.dashscopeApiKey);
     await window.electronAPI.config.set("obsidianVaultPath", form.value.obsidianVaultPath);
-    ElMessage.success("设置已保存");
+
+    if (form.value.dashscopeApiKey) {
+      restarting.value = true;
+      saving.value = false;
+      const result = await window.electronAPI.service.restartFastAPI();
+      restarting.value = false;
+      if (result.success) {
+        ElMessage.success("设置已保存，AI 服务已重启");
+      } else {
+        ElMessage.warning("设置已保存，但 AI 服务重启失败: " + (result.error || "未知错误") + "。请重启应用。");
+      }
+    } else {
+      ElMessage.success("设置已保存");
+    }
   } finally {
     saving.value = false;
+    restarting.value = false;
   }
 }
 

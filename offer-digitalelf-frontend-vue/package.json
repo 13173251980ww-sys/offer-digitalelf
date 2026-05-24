@@ -14,7 +14,11 @@
     "test:report": "vitest run --reporter=json --outputFile=tests/latest.json && node tests/append-test-report.js",
     "electron:dev": "node src/main/launch.cjs",
     "electron:dev:all": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && node src/main/launch.cjs\"",
-    "electron:build": "vite build && electron-builder"
+    "electron:dev:full": "concurrently -k -n vite,electron,fastapi -c blue,green,yellow \"vite\" \"wait-on http://localhost:5173 && node src/main/launch.cjs\" \"cd ../offer-digitalelf-backend-fast && python main.py\"",
+    "fastapi:build": "cd ../offer-digitalelf-backend-fast && pyinstaller --clean --distpath dist fastapi.spec",
+    "mongodb:download": "node scripts/download-mongo-binary.cjs",
+    "electron:build": "vite build && electron-builder",
+    "electron:build:all": "node scripts/download-mongo-binary.cjs && npm run fastapi:build && npm run electron:build"
   },
   "dependencies": {
     "axios": "1.15.2",
@@ -49,22 +53,49 @@
     },
     "files": [
       "dist/**/*",
-      "src/main/**/*"
+      "src/main/**/*",
+      "node_modules/**/*"
     ],
+
+    "npmRebuild": false,
+    "npmArgs": ["--silent"],
+    "forceCodeSigning": false,
     "extraResources": [
       {
-        "from": "../offer-digitalelf-backend-express",
-        "to": "offer-digitalelf-backend-express",
-        "filter": ["**/*", "!uploads/**/*", "!tests/**/*", "!docs/**/*"]
+        "from": "../offer-digitalelf-backend-express/src",
+        "to": "offer-digitalelf-backend-express/src"
+      },
+      {
+        "from": "../offer-digitalelf-backend-express/node_modules",
+        "to": "offer-digitalelf-backend-express/node_modules"
+      },
+      {
+        "from": "../offer-digitalelf-backend-express/package.json",
+        "to": "offer-digitalelf-backend-express/package.json"
+      },
+      {
+        "from": "../offer-digitalelf-backend-express/config.yaml",
+        "to": "offer-digitalelf-backend-express/config.yaml"
+      },
+      {
+        "from": "../offer-digitalelf-backend-fast/dist/fastapi-backend",
+        "to": "offer-digitalelf-backend-fast"
+      },
+      {
+        "from": "mongodb-binary",
+        "to": "mongodb-binary"
       }
     ],
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
     "win": {
       "icon": "src/main/icon.png",
-      "target": "nsis"
+      "target": "nsis",
+      "signAndEditExecutable": false
     }
   }
 }
